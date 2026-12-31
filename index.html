@@ -449,10 +449,14 @@ addEventListener('popstate',e=>{if(!role)return;vue=e.state&&e.state.p?e.state:{
 const carte=h=>$('#app').innerHTML=`<div class="acc"><div>${h}</div></div>`;
 const btnDemo='<button class="li" data-a="demo" style="text-align:center">Voir une démonstration</button>';
 function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${esc(acces&&acces.nom||NOM)}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
-function ecranInstall(){carte(`<img src="icon-192.png" alt=""><h2>Première installation</h2><p>À faire une seule fois, par le responsable. Ensuite, tout le monde entre avec un simple code.</p>
+function ecranAttente(){carte(`<img src="icon-192.png" alt=""><h2>${NOM}</h2><p>L’application n’est pas encore ouverte. Le responsable la prépare. Revenez bientôt.</p>${btnDemo}`)}
+const lienCode=c=>location.origin+location.pathname+'#entrer='+c;
+const effacerLien=()=>{try{history.replaceState(null,'',location.pathname)}catch{}};
+addEventListener('hashchange',()=>{if(!role&&location.hash.length>1)demarrer()});
+function ecranInstall(){carte(`<img src="icon-192.png" alt=""><h2>Préparer l’application</h2><p>Page réservée au responsable. À faire une seule fois.</p>
   <ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des clés GitHub</a>.</li><li>Token name : <b>daara</b>. Expiration : <b>No expiration</b>.</li><li>Repository access : <b>Only select repositories</b>, puis <b>${esc(REPO)}</b>.</li><li>Permissions : <b>Contents</b>, mettre <b>Read and write</b>.</li><li>Touchez <b>Generate token</b> et copiez la clé.</li></ol>
   <form data-f="install"><label>Nom du daara<input name="nom" value="${NOM}" required autocomplete="off"></label><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Installer</button></form>${btnDemo}`)}
-function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Notez-les maintenant dans un endroit sûr. Ils ne seront plus affichés.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nCode enseignants : ${c.enseignant}">Copier les deux codes</button><button class="b f" data-a="entrer">C’est noté, continuer</button>`)}
+function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Notez-les maintenant dans un endroit sûr. Ils ne seront plus affichés.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><a class="b f" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Assalamou aleykoum. Voici l’application du '+(db.info.nom||NOM)+' pour les enseignants. Touchez le lien, vous entrez directement :\n'+lienCode(c.enseignant)+'\nNe partagez ce lien avec personne d’autre.')}">Envoyer le lien aux enseignants (WhatsApp)</a><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nLien direction : ${lienCode(c.direction)}\nCode enseignants : ${c.enseignant}\nLien enseignants : ${lienCode(c.enseignant)}">Copier les codes et les liens</button><button class="b f" data-a="entrer">C’est noté, continuer</button>`)}
 function verifCle(e){return e.c===401?'Cette clé n’est pas valable. Recopiez-la entièrement.':e.c===403||e.c===404?`La clé n’a pas accès au dépôt « ${REPO} » en écriture. Vérifiez les étapes 3 et 4.`:e.c===422?'Le daara est déjà installé. Fermez puis rouvrez l’application.':e.message}
 async function demarrer(){
   carte('<p>Ouverture…</p>');
@@ -461,10 +465,14 @@ async function demarrer(){
     try{cle=s.cle;acces=JSON.parse(ls('acces'));base=await decoder(cle,ls('donnees'));jeton=dec.decode(await ouvrir(cle,acces.jeton));role=s.role;moi=s.moi||'';
       const f=ls('file');if(f)file=await decoder(cle,f);recalcul();entrer();actualiser();return}
     catch{cle=jeton=role=null;file=[]}}
-  try{acces=await lireAcces();acces?ecranCode():ecranInstall()}
+  try{acces=await lireAcces();
+    if(!acces)return location.hash==='#responsable'?ecranInstall():ecranAttente();
+    ecranCode();
+    if(location.hash.startsWith('#entrer=')){const c=location.hash.slice(8);effacerLien();const f=$('form');f.c.value=c;f.requestSubmit()}
+  }
   catch(e){carte(`<h2>${NOM}</h2><p>${esc(e.message)}</p><button class="b f" data-a="recharger">Réessayer</button>${btnDemo}`)}
 }
-function entrer(){vue={p:'accueil'};try{history.replaceState(vue,'')}catch{}dessiner();scrollTo(0,0)}
+function entrer(){vue={p:'accueil'};try{history.replaceState(vue,'',location.pathname)}catch{}dessiner();scrollTo(0,0)}
 
 /* ---------- Démonstration ---------- */
 function lancerDemo(){
@@ -492,7 +500,7 @@ const A={
   excel(){const pp=periode(per.type,per.dec),q=x=>'"'+String(x??'').replace(/^(?=[=+\-@\t])/,"'").replace(/"/g,'""')+'"';
     const r=[['Prénom','Nom','Parent','Téléphone','Adresse','Enseignant','Avant','Arrêté à','Versets en plus','Appréciation','Récitations','Sourates terminées','% du Coran'],...lignesSuivi(pp).map(x=>{const a=avance(x.e.sens,x.ap);return[x.e.prenom,x.e.nom,x.e.parent,x.e.tel,x.e.adresse,nomP(x.e.prof),lieu(x.av),lieu(x.ap),Math.max(0,x.dv),x.note,x.nb,a.n,nb1(a.p*100)]})];
     const u=URL.createObjectURL(new Blob(['\ufeff'+r.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`suivi-daara-${pp.a}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},
-  async codes(b){if(!await demander('Créer de nouveaux codes ?','Tout le monde devra entrer le nouveau code. Prévenez les enseignants.','Créer'))return;
+  async codes(b){if(!await demander('Créer de nouveaux codes ?','Les anciens codes et liens ne marcheront plus. Vous enverrez le nouveau lien aux enseignants.','Créer'))return;
     b.disabled=true;try{if(file.length)await envoyer();if(file.length||occupe)throw new Err('Des saisies ne sont pas encore envoyées. Réessayez dans un instant.');await tirer();const f=await fabriquer(jeton,base);await publier(f.fichiers,jeton);cle=f.k;acces=f.a;sha=shaA=null;await garderSession();ls('acces',f.fichiers['acces.json']);ls('donnees',f.fichiers['donnees.json']);dernierEnvoi=Date.now();ecranCodes(f.codes)}catch(e){toast(e.message);b.disabled=false}},
   async copier(b){try{await navigator.clipboard.writeText(b.dataset.v);toast('Codes copiés')}catch{toast('Copie impossible : notez-les à la main')}},
   entrer,recharger:()=>demarrer(),demo:lancerDemo,
