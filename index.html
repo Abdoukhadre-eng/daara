@@ -6,12 +6,12 @@
 <title>Suivi du Daara</title>
 <meta name="description" content="Suivi de la mémorisation du Coran, élève par élève.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b5d3b">
+<meta name="theme-color" content="#034d45">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--v:#0b5d3b;--v2:#12804f;--p:#edf6f0;--l:#cfe3d6;--t:#13261c;--g:#55695d;--o:#8a4b00;--of:#fff3df;--r:#a3261b;color-scheme:light}
+:root{--v:#04684f;--v2:#0fa47a;--p:#e6f7f0;--l:#d5e6de;--or:#f5b82e;--t:#13261c;--g:#55695d;--o:#8a4b00;--of:#fff3df;--r:#a3261b;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--t);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -102,6 +102,40 @@ dialog>div{display:flex;flex-direction:column;gap:14px}
 .sig{text-align:center;color:var(--g);font-size:13px}
 .imp{display:none}
 @media print{header,nav,.np,#toast{display:none!important}.imp{display:block}main{padding:0;max-width:none}.lg{break-inside:avoid;padding:7px 0}body{font-size:12pt}}
+
+/* Couleurs */
+body{background:linear-gradient(180deg,#eefaf5 0,#fffdf6 420px) no-repeat #fffdf6}
+header{background:linear-gradient(110deg,#034d45,#04785a 60%,#0b9468);border-bottom:3px solid var(--or)}
+.hin .et{opacity:1;color:#fff}
+.acc{background:radial-gradient(circle at 85% 8%,#f5b82e 0,#f5b82e00 38%),linear-gradient(160deg,#034d45,#04785a 55%,#0b9468)}
+.bilan{background:linear-gradient(135deg,#034d45,#04785a);color:#fff}
+.bilan .pt{color:#d8f3e7}
+.bilan .gros{color:#ffd463}
+.bilan .tri{border:0;padding:0;gap:8px}
+.tri>div{border-radius:11px;padding:10px;color:var(--t)}
+.tri span{color:inherit}
+.tri>div:nth-child(1){background:#d9f0ff;color:#0b4a73}
+.tri>div:nth-child(2){background:#ece4ff;color:#4c2f91}
+.tri>div:nth-child(3){background:#ffecb8;color:#6b4300}
+.juz i{background:#ffffff2e;border-color:#ffffff70}
+.juz i::before,.mini i{background:linear-gradient(90deg,#f5b82e,#ffd463)}
+.mini i{background:linear-gradient(90deg,#0fa47a,#f5b82e)}
+.b.f{background:linear-gradient(120deg,#04684f,#07805e);box-shadow:0 2px 6px #04684f40}
+.bilan .b.f{background:#ffd463;border-color:#ffd463;color:#3d2a00;box-shadow:none}
+.bilan .b:not(.f){background:transparent;border-color:#fff;color:#fff}
+.liste{border:0;display:flex;flex-direction:column;gap:8px}
+.lg{background:#fff;border:1px solid var(--l);border-radius:13px;padding:12px}
+.av{color:var(--ca,#04684f);background:var(--fa,#d6f5e8)}
+.ch input:checked+span,.seg .on{background:linear-gradient(120deg,#04684f,#07805e)}
+.ch input[value="Très bien"]:checked+span{background:#04785a;border-color:#04785a}
+.ch input[value="Bien"]:checked+span{background:#12659c;border-color:#12659c}
+.ch input[value="Passable"]:checked+span{background:#ffd463;border-color:#d99a00;color:#3d2a00}
+.ch input[value="À revoir"]:checked+span{background:#b3403a;border-color:#b3403a}
+.tag{background:#d6f5e8;color:#04583f}.tag.o{background:#ffe9c7;color:#7d4100}
+nav button svg{padding:4px 12px;width:47px;height:31px;border-radius:16px}
+nav button:nth-child(1){--n:#04684f;--f:#d6f5e8}nav button:nth-child(2){--n:#0b5686;--f:#d9f0ff}nav button:nth-child(3){--n:#7d4c00;--f:#ffecb8}nav button:nth-child(4){--n:#a3304f;--f:#ffe0e8}nav button:nth-child(5){--n:#5a38a6;--f:#ece4ff}
+nav button svg{color:var(--n)}nav .on{color:var(--n)}nav .on svg{background:var(--f)}
+@media print{body{background:#fff}.lg{border:0;border-bottom:1px solid #bbb;border-radius:0}.liste{gap:0}}
 </style>
 </head>
 <body>
@@ -290,13 +324,15 @@ let tT;function toast(t){$('#toast').innerHTML=`<div>${esc(t)}</div>`;clearTimeo
 function demander(titre,texte,oui){return new Promise(r=>{const d=$('#dlg');d.innerHTML=`<div><h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="bs"><button class="b x" value="1">${esc(oui)}</button><button class="b" value="">Annuler</button></div></div>`;
   d.returnValue='';d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};d.onclose=()=>r(d.returnValue==='1');d.showModal()})}
 const ini=x=>esc(((x.prenom||' ')[0]+(x.nom||' ')[0]).toUpperCase());
+const TE=[['04684f','d6f5e8'],['0b5686','d9f0ff'],['5a38a6','ece4ff'],['7d4c00','ffecb8'],['a3304f','ffe0e8']];
+const teinte=x=>{let h=0;for(const c of x.id)h=(h*31+c.charCodeAt(0))%9973;const t=TE[h%5];return` style="--ca:#${t[0]};--fa:#${t[1]}"`};
 const telNet=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);return n.length===9?'221'+n:n};
 const liensTel=(t,msg='')=>t?`<a href="tel:+${telNet(t)}">${esc(t)}</a> · <a href="https://wa.me/${telNet(t)}${msg?'?text='+encodeURIComponent(msg):''}" target="_blank" rel="noopener">WhatsApp</a>`:'–';
 const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(t)}</option>`;
 const optProf=s=>opt('','— Choisir —',s||'')+tri(db.personnel).map(p=>opt(p.id,nomP(p.id),s)).join('');
 const optSour=(sens,s)=>ordre(sens).map(n=>`<option value="${n}"${n===s?' selected':''}>${n}. ${esc(nomS(n))} — ${SR[n-1][1]}</option>`).join('');
 const champ=(l,n,v,a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
-const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av">${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||pc(a.p)}</div></button>`};
+const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av"${teinte(e)}>${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||pc(a.p)}</div></button>`};
 
 /* ---------- Pages ---------- */
 const pages={
@@ -363,7 +399,7 @@ suivi(){
 },
 personnel(){
   return`<div class="tete"><h2>Personnel (${db.personnel.length})</h2>${chef()?'<button class="b f" data-a="formP">Ajouter</button>':''}</div>
-  <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av">${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt">${esc(p.grade||'Grade non précisé')}</span></div><div class="dr">${n} élève${n>1?'s':''}</div></button>`}).join('')||'<p class="lg">Aucun enseignant pour le moment.</p>'}</div>`;
+  <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av"${teinte(p)}>${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt">${esc(p.grade||'Grade non précisé')}</span></div><div class="dr">${n} élève${n>1?'s':''}</div></button>`}).join('')||'<p class="lg">Aucun enseignant pour le moment.</p>'}</div>`;
 },
 prof(){
   const p=P(vue.id);if(!p)return pages.personnel();const l=tri(db.eleves.filter(e=>e.prof===p.id));
