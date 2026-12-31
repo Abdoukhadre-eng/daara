@@ -190,7 +190,7 @@ const GRADES=['Serigne Daara','Directeur','Oustaz','Oustaza','Assistant','Assist
 
 /* ---------- État ---------- */
 const vide=()=>({info:{nom:'',riwaya:'warsh',rythme:'semaine'},eleves:[],personnel:[],suivis:[]});
-let db=vide(),base=vide(),file=[],sha=null,shaA=null,cle=null,jeton=null,role=null,moi='',demo=false,acces=null;
+let db=vide(),base=vide(),file=[],sha=null,shaA=null,cle=null,jeton=null,role=null,moi='',demo=false,local=false,cleL=null,acces=null;
 let vue={p:'accueil'},per={type:null,dec:0,prof:''},rech='',dernierEnvoi=0,etat='';
 const chef=()=>role==='direction';
 const E=id=>db.eleves.find(x=>x.id===id),P=id=>db.personnel.find(x=>x.id===id);
@@ -211,7 +211,7 @@ function appliquer(d,op){
   if(op.c==='personnel')d.eleves.forEach(e=>{if(e.prof===op.id)e.prof=''});
 }
 function recalcul(){db=structuredClone(base);file.forEach(o=>appliquer(db,structuredClone(o)));idx=null}
-function faire(...ops){file.push(...ops);recalcul();if(demo){base=db;file=[];return}garderFile();envoyer()}
+function faire(...ops){file.push(...ops);recalcul();if(demo||local){base=db;file=[];if(local)garderLocal();return}garderFile();envoyer()}
 
 /* ---------- Chiffrement ---------- */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -277,7 +277,7 @@ async function tirer(){
 }
 let occupe=false;
 async function envoyer(){
-  if(occupe||demo||!file.length||!cle)return;occupe=true;montrer('Enregistrement…');
+  if(occupe||demo||local||!file.length||!cle)return;occupe=true;montrer('Enregistrement…');
   try{
     for(let i=0;;i++){
       const n=file.length,ops=structuredClone(file);
@@ -297,14 +297,14 @@ async function envoyer(){
   }finally{occupe=false}
 }
 async function actualiser(){
-  if(demo||!cle||occupe)return;
+  if(demo||local||!cle||occupe)return;
   if(file.length)return envoyer();
   if(Date.now()-dernierEnvoi<20000)return;
   try{const c=await tirer();montrer('');if(c&&!$('form'))dessiner()}
   catch(e){if(e.c===-1)sortir(e.message);else if(e.c===0)montrer('Hors connexion')}
 }
 function montrer(t){etat=t;const x=$('#etat');if(x)x.textContent=t||sousTitre()}
-const sousTitre=()=>demo?'Démonstration : noms inventés':chef()?'Direction':'Enseignant';
+const sousTitre=()=>local?'Sur ce téléphone seulement':demo?'Démonstration : noms inventés':chef()?'Direction':'Enseignant';
 
 /* ---------- Mémoire du téléphone (toujours chiffrée) ---------- */
 const PRE='daara:'+REPO+':';
@@ -312,7 +312,15 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(PRE+k);if(v===
 async function garderFile(){if(!file.length)return ls('file',null);const f=structuredClone(file),k=cle;const t=await coder(k,f);if(file.length&&k===cle)ls('file',t)}
 function idb(mode,fn){return new Promise((ok,ko)=>{const o=indexedDB.open(PRE,1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>ko(o.error);
   o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{o.result.close();ok(r&&r.result)};t.onerror=()=>ko(t.error)}})}
-const garderSession=()=>idb('readwrite',s=>s.put({cle,role,moi},'session')).catch(()=>{});
+/* Tant que l'application n'est pas en ligne, les données restent sur ce téléphone. */
+async function garderLocal(){
+  try{const n=!cleL;if(n)cleL=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const t=await coder(cleL,base);localStorage.setItem(PRE+'local',t);await idb('readwrite',x=>x.put({cle:cleL,moi},'local'));if(n)navigator.storage?.persist?.()}
+  catch(e){console.error(e);toast('Attention : ce téléphone n’a pas pu enregistrer.')}}
+async function lireLocal(){try{const t=ls('local'),x=t&&await idb('readonly',o=>o.get('local'));if(!x)return null;const d=await decoder(x.cle,t);cleL=x.cle;return{d,moi:x.moi||''}}catch{return null}}
+async function oublierLocal(){ls('local',null);cleL=null;await idb('readwrite',x=>x.delete('local')).catch(()=>{})}
+function entrerLocal(l){local=true;demo=false;role='direction';moi=l?l.moi:'';file=[];base=l?l.d:vide();if(!l)base.info.nom=NOM;recalcul();etat='';entrer()}
+const garderSession=()=>local?garderLocal():idb('readwrite',s=>s.put({cle,role,moi},'session')).catch(()=>{});
 async function sortir(msg){
   if(!demo){await idb('readwrite',s=>s.delete('session')).catch(()=>{});['file','donnees'].forEach(k=>ls(k,null))}
   const etaitDemo=demo;cle=jeton=sha=shaA=role=null;moi='';demo=false;file=[];base=vide();recalcul();vue={p:'accueil'};per={type:null,dec:0,prof:''};
@@ -337,8 +345,10 @@ const champ=(l,n,v,a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}>
 const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av"${teinte(e)}>${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||pc(a.p)}</div></button>`};
 
 /* ---------- Pages ---------- */
+const bandeau=()=>local&&db.eleves.length?'<div class="info">Ces données sont sur ce téléphone seulement. <button class="li" style="padding:4px 0;color:inherit" data-a="aller" data-p="enligne">Partager avec les enseignants</button></div>':'';
 const pages={
-accueil(){
+accueil(){return bandeau()+pages.accueil2()},
+accueil2(){
   const t=db.info.rythme,pp=periode(t,0),mes=moi?db.eleves.filter(e=>e.prof===moi):db.eleves;
   const act=mes.filter(e=>!avance(e.sens,posDe(e.id)).fini),reste=tri(act.filter(e=>!dansP(e.id,pp).length));
   const fini=db.eleves.filter(e=>avance(e.sens,posDe(e.id)).fini).length;
@@ -399,6 +409,12 @@ suivi(){
   <div class="liste">${l.map(x=>`<button class="lg" data-a="voirE" data-id="${x.e.id}"><div><b>${esc(nom(x.e))}</b><span class="pt">${x.nb?`${esc(lieu(x.av))} → <strong>${esc(lieu(x.ap))}</strong>`:esc(lieu(x.ap))}<br>${esc(nomP(x.e.prof)||'Aucun enseignant')}</span></div><div class="dr">${x.nb?`<span class="tag${x.dv>0?'':' o'}">${x.dv>0?'+'+x.dv+' versets':x.dv<0?'Révision':'Même place'}</span><br><span class="pt">${esc(x.note||'')}</span>`:x.fini?'<span class="tag">Terminé</span>':'<span class="tag o">Pas récité</span>'}</div></button>`).join('')||'<p class="lg">Aucun élève.</p>'}</div>
   <div class="bs np"><button class="b" data-a="imprimer">Imprimer</button><button class="b" data-a="excel">Fichier Excel (CSV)</button></div>`;
 },
+enligne(){
+  if(!local)return pages.reglages();
+  return`<h2>Partager avec les enseignants</h2><p>Avec une clé GitHub, les élèves et les récitations sont gardés en ligne. Chaque enseignant peut alors noter depuis son téléphone. C’est à faire une seule fois.</p>
+  <ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des clés GitHub</a>.</li><li>Token name : <b>daara</b>. Expiration : <b>No expiration</b>.</li><li>Repository access : <b>Only select repositories</b>, puis <b>${esc(REPO)}</b>.</li><li>Permissions : <b>Contents</b>, mettre <b>Read and write</b>.</li><li>Touchez <b>Generate token</b> et copiez la clé.</li></ol>
+  <form data-f="install"><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Mettre en ligne</button></form>`;
+},
 personnel(){
   return`<div class="tete"><h2>Personnel (${db.personnel.length})</h2>${chef()?'<button class="b f" data-a="formP">Ajouter</button>':''}</div>
   <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av"${teinte(p)}>${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt">${esc(p.grade||'Grade non précisé')}</span></div><div class="dr">${n} élève${n>1?'s':''}</div></button>`}).join('')||'<p class="lg">Aucun enseignant pour le moment.</p>'}</div>`;
@@ -423,9 +439,9 @@ reglages(){
   ${chef()?`<form data-f="info">${champ('Nom du daara','nom',i.nom,'required')}
   <fieldset><legend>On suit les élèves</legend><div class="ch"><label><input type="radio" name="rythme" value="semaine"${i.rythme!=='mois'?' checked':''}><span>Chaque semaine</span></label><label><input type="radio" name="rythme" value="mois"${i.rythme==='mois'?' checked':''}><span>Chaque mois</span></label></div></fieldset>
   <fieldset><legend>Lecture du Coran (numéros des versets)</legend><div class="ch"><label><input type="radio" name="riwaya" value="warsh"${i.riwaya!=='hafs'?' checked':''}><span>Warsh</span></label><label><input type="radio" name="riwaya" value="hafs"${i.riwaya==='hafs'?' checked':''}><span>Hafs</span></label></div></fieldset><button class="b f">Enregistrer</button></form>
-  ${demo?'':`<h3>Codes d’accès</h3><p class="aide">Si un code est perdu ou si quelqu’un quitte le daara, créez de nouveaux codes. Les anciens ne marcheront plus.</p><div class="bs"><button class="b" data-a="codes">Créer de nouveaux codes</button></div>
+  ${local?`<h3>Partage</h3><p class="aide">Les données sont sur ce téléphone seulement.</p><div class="bs"><button class="b" data-a="aller" data-p="enligne">Partager avec les enseignants</button></div>`:demo?'':`<h3>Codes d’accès</h3><p class="aide">Si un code est perdu ou si quelqu’un quitte le daara, créez de nouveaux codes. Les anciens ne marcheront plus.</p><div class="bs"><button class="b" data-a="codes">Créer de nouveaux codes</button></div>
   <h3>Clé GitHub</h3><form data-f="cle"><label>Nouvelle clé<input name="t" type="password" autocomplete="off" required><small>Seulement si l’ancienne ne marche plus.</small></label><button class="b">Remplacer la clé</button></form>`}`:''}
-  <div class="bs"><button class="b" data-a="sortir">${demo?'Quitter la démonstration':'Se déconnecter'}</button></div>
+  ${local?'':`<div class="bs"><button class="b" data-a="sortir">${demo?'Quitter la démonstration':'Se déconnecter'}</button></div>`}
   <p class="sig">Conçu et développé par Abdoukhadre Boye</p>`;
 }};
 function lignesSuivi(pp){
@@ -434,7 +450,7 @@ function lignesSuivi(pp){
     const f=dansP(e.id,pp),dep=suivisDe(e.id).filter(s=>s.dep&&s.d<=pp.b).pop(),av=posDe(e.id,veille)||dep||null,ap=posDe(e.id,pp.b);
     const A=avance(e.sens,av),B=avance(e.sens,ap);return{e,nb:f.length,av,ap,dv:B.v-A.v,note:f.length?f.at(-1).n:'',fini:B.fini}});
 }
-const PG={eleve:'eleves',formE:'eleves',prof:'personnel',formP:'personnel'};
+const PG={enligne:'reglages',eleve:'eleves',formE:'eleves',prof:'personnel',formP:'personnel'};
 function dessiner(){
   if(!role)return;const y=PG[vue.p]||vue.p;
   $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(db.info.nom||NOM)}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="Réglages">${ico('reglages')}</button></div></header>
@@ -449,13 +465,9 @@ addEventListener('popstate',e=>{if(!role)return;vue=e.state&&e.state.p?e.state:{
 const carte=h=>$('#app').innerHTML=`<div class="acc"><div>${h}</div></div>`;
 const btnDemo='<button class="li" data-a="demo" style="text-align:center">Voir une démonstration</button>';
 function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${esc(acces&&acces.nom||NOM)}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
-function ecranAttente(){carte(`<img src="icon-192.png" alt=""><h2>${NOM}</h2><p>L’application n’est pas encore ouverte. Le responsable la prépare. Revenez bientôt.</p>${btnDemo}`)}
 const lienCode=c=>location.origin+location.pathname+'#entrer='+c;
 const effacerLien=()=>{try{history.replaceState(null,'',location.pathname)}catch{}};
 addEventListener('hashchange',()=>{if(!role&&location.hash.length>1)demarrer()});
-function ecranInstall(){carte(`<img src="icon-192.png" alt=""><h2>Préparer l’application</h2><p>Page réservée au responsable. À faire une seule fois.</p>
-  <ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des clés GitHub</a>.</li><li>Token name : <b>daara</b>. Expiration : <b>No expiration</b>.</li><li>Repository access : <b>Only select repositories</b>, puis <b>${esc(REPO)}</b>.</li><li>Permissions : <b>Contents</b>, mettre <b>Read and write</b>.</li><li>Touchez <b>Generate token</b> et copiez la clé.</li></ol>
-  <form data-f="install"><label>Nom du daara<input name="nom" value="${NOM}" required autocomplete="off"></label><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Installer</button></form>${btnDemo}`)}
 function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Notez-les maintenant dans un endroit sûr. Ils ne seront plus affichés.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><a class="b f" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Assalamou aleykoum. Voici l’application du '+(db.info.nom||NOM)+' pour les enseignants. Touchez le lien, vous entrez directement :\n'+lienCode(c.enseignant)+'\nNe partagez ce lien avec personne d’autre.')}">Envoyer le lien aux enseignants (WhatsApp)</a><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nLien direction : ${lienCode(c.direction)}\nCode enseignants : ${c.enseignant}\nLien enseignants : ${lienCode(c.enseignant)}">Copier les codes et les liens</button><button class="b f" data-a="entrer">C’est noté, continuer</button>`)}
 function verifCle(e){return e.c===401?'Cette clé n’est pas valable. Recopiez-la entièrement.':e.c===403||e.c===404?`La clé n’a pas accès au dépôt « ${REPO} » en écriture. Vérifiez les étapes 3 et 4.`:e.c===422?'Le daara est déjà installé. Fermez puis rouvrez l’application.':e.message}
 async function demarrer(){
@@ -465,8 +477,10 @@ async function demarrer(){
     try{cle=s.cle;acces=JSON.parse(ls('acces'));base=await decoder(cle,ls('donnees'));jeton=dec.decode(await ouvrir(cle,acces.jeton));role=s.role;moi=s.moi||'';
       const f=ls('file');if(f)file=await decoder(cle,f);recalcul();entrer();actualiser();return}
     catch{cle=jeton=role=null;file=[]}}
+  const lien=location.hash.startsWith('#entrer='),l=lien?null:await lireLocal();
+  if(l){entrerLocal(l);lireAcces().then(a=>{if(a&&local){acces=a;local=false;role=null;base=vide();recalcul();ecranCode('L’application est maintenant en ligne. Touchez le lien reçu, ou entrez le code.')}}).catch(()=>{});return}
   try{acces=await lireAcces();
-    if(!acces)return location.hash==='#responsable'?ecranInstall():ecranAttente();
+    if(!acces)return entrerLocal();
     ecranCode();
     if(location.hash.startsWith('#entrer=')){const c=location.hash.slice(8);effacerLien();const f=$('form');f.c.value=c;f.requestSubmit()}
   }
@@ -528,11 +542,14 @@ const F={
     if(!ok){let n=null;try{n=await lireAcces()}catch{}if(n&&n.sel!==acces.sel){acces=n;return F.code(v,f)}throw new Err('Ce code n’est pas bon. Vérifiez chaque lettre.')}
     cle=await cleAes(ok.raw);jeton=dec.decode(await ouvrir(cle,acces.jeton));
     try{await tirer()}catch(e){cle=jeton=null;throw e}
-    role=ok.r;await garderSession();entrer()},
+    role=ok.r;await garderSession();entrer();
+    const l=await lireLocal();
+    if(l&&(l.d.eleves.length||l.d.personnel.length)){if(await demander('Ajouter les données de ce téléphone ?',`Ce téléphone a ${l.d.eleves.length} élève(s) et ${l.d.personnel.length} enseignant(s) pas encore partagés.`,'Ajouter')){faire(...['personnel','eleves','suivis'].flatMap(c=>l.d[c].map(o=>({t:'set',c,o}))));dessiner()}else return}
+    if(l)await oublierLocal()},
   async install(v){
-    const t=v.t.trim(),d=vide();d.info.nom=v.nom.trim();
+    const t=v.t.trim(),d=structuredClone(base);
     try{const f=await fabriquer(t,d);await publier(f.fichiers,t,true);
-      cle=f.k;jeton=t;acces=f.a;base=d;role='direction';sha=shaA=null;recalcul();ls('acces',f.fichiers['acces.json']);ls('donnees',f.fichiers['donnees.json']);await garderSession();ecranCodes(f.codes)}
+      cle=f.k;jeton=t;acces=f.a;base=d;local=false;role='direction';sha=shaA=null;recalcul();ls('acces',f.fichiers['acces.json']);ls('donnees',f.fichiers['donnees.json']);await garderSession();await oublierLocal();ecranCodes(f.codes)}
     catch(e){throw new Err(verifCle(e))}},
   async cle(v){const t=v.t.trim(),a={...acces,jeton:await fermer(cle,enc.encode(t))};try{await publier({'acces.json':JSON.stringify(a)},t)}catch(e){throw new Err(verifCle(e))}
     acces=a;jeton=t;ls('acces',JSON.stringify(a));toast('Clé remplacée');dessiner();envoyer()}
@@ -544,7 +561,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)re
 addEventListener('online',actualiser);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualiser()});
 setInterval(()=>{if(!document.hidden)actualiser()},60000);
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:'){const avait=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(avait&&!$('form')&&!$('.code'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 self.DEMO?lancerDemo():demarrer();
 </script>
 </body>
