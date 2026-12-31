@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Suivi du Daara</title>
+<title>Daara Serigne Mor Diop Leybar</title>
 <meta name="description" content="Suivi de la mémorisation du Coran, élève par élève.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#034d45">
@@ -136,6 +136,7 @@ nav button svg{padding:4px 12px;width:47px;height:31px;border-radius:16px}
 nav button:nth-child(1){--n:#04684f;--f:#d6f5e8}nav button:nth-child(2){--n:#0b5686;--f:#d9f0ff}nav button:nth-child(3){--n:#7d4c00;--f:#ffecb8}nav button:nth-child(4){--n:#a3304f;--f:#ffe0e8}nav button:nth-child(5){--n:#5a38a6;--f:#ece4ff}
 nav button svg{color:var(--n)}nav .on{color:var(--n)}nav .on svg{background:var(--f)}
 @media print{body{background:#fff}.lg{border:0;border-bottom:1px solid #bbb;border-radius:0}.liste{gap:0}}
+.hin img{width:48px;height:48px;border-radius:12px}.acc img{width:112px;height:112px;border-radius:24px}
 </style>
 </head>
 <body>
@@ -149,6 +150,7 @@ const surPages=location.hostname.endsWith('.github.io');
 const OWNER=surPages?location.hostname.split('.')[0]:'Abdoukhadre-eng';
 const REPO=surPages&&location.pathname.split('/')[1]||'daara';
 const BR='donnees', API=`https://api.github.com/repos/${OWNER}/${REPO}/`;
+const NOM='Daara Serigne Mor Diop Leybar';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -435,7 +437,7 @@ function lignesSuivi(pp){
 const PG={eleve:'eleves',formE:'eleves',prof:'personnel',formP:'personnel'};
 function dessiner(){
   if(!role)return;const y=PG[vue.p]||vue.p;
-  $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(db.info.nom||'Suivi du Daara')}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="Réglages">${ico('reglages')}</button></div></header>
+  $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(db.info.nom||NOM)}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="Réglages">${ico('reglages')}</button></div></header>
   <main>${pages[vue.p]()}</main><nav aria-label="Menu"><div>${[['accueil','Accueil'],['eleves','Élèves'],['reciter','Réciter'],['suivi','Suivi'],['personnel','Personnel']].map(([p,t])=>`<button data-a="aller" data-p="${p}" class="${y===p?'on':''}"${y===p?' aria-current="page"':''}>${ico(p)}${t}</button>`).join('')}</div></nav>`;
 }
 function aller(p,id,rempl){
@@ -446,10 +448,10 @@ addEventListener('popstate',e=>{if(!role)return;vue=e.state&&e.state.p?e.state:{
 /* ---------- Écrans d'entrée ---------- */
 const carte=h=>$('#app').innerHTML=`<div class="acc"><div>${h}</div></div>`;
 const btnDemo='<button class="li" data-a="demo" style="text-align:center">Voir une démonstration</button>';
-function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${esc(acces&&acces.nom||'Suivi du Daara')}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
+function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${esc(acces&&acces.nom||NOM)}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
 function ecranInstall(){carte(`<img src="icon-192.png" alt=""><h2>Première installation</h2><p>À faire une seule fois, par le responsable. Ensuite, tout le monde entre avec un simple code.</p>
   <ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des clés GitHub</a>.</li><li>Token name : <b>daara</b>. Expiration : <b>No expiration</b>.</li><li>Repository access : <b>Only select repositories</b>, puis <b>${esc(REPO)}</b>.</li><li>Permissions : <b>Contents</b>, mettre <b>Read and write</b>.</li><li>Touchez <b>Generate token</b> et copiez la clé.</li></ol>
-  <form data-f="install"><label>Nom du daara<input name="nom" required autocomplete="off"></label><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Installer</button></form>${btnDemo}`)}
+  <form data-f="install"><label>Nom du daara<input name="nom" value="${NOM}" required autocomplete="off"></label><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Installer</button></form>${btnDemo}`)}
 function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Notez-les maintenant dans un endroit sûr. Ils ne seront plus affichés.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nCode enseignants : ${c.enseignant}">Copier les deux codes</button><button class="b f" data-a="entrer">C’est noté, continuer</button>`)}
 function verifCle(e){return e.c===401?'Cette clé n’est pas valable. Recopiez-la entièrement.':e.c===403||e.c===404?`La clé n’a pas accès au dépôt « ${REPO} » en écriture. Vérifiez les étapes 3 et 4.`:e.c===422?'Le daara est déjà installé. Fermez puis rouvrez l’application.':e.message}
 async function demarrer(){
@@ -460,7 +462,7 @@ async function demarrer(){
       const f=ls('file');if(f)file=await decoder(cle,f);recalcul();entrer();actualiser();return}
     catch{cle=jeton=role=null;file=[]}}
   try{acces=await lireAcces();acces?ecranCode():ecranInstall()}
-  catch(e){carte(`<h2>Suivi du Daara</h2><p>${esc(e.message)}</p><button class="b f" data-a="recharger">Réessayer</button>${btnDemo}`)}
+  catch(e){carte(`<h2>${NOM}</h2><p>${esc(e.message)}</p><button class="b f" data-a="recharger">Réessayer</button>${btnDemo}`)}
 }
 function entrer(){vue={p:'accueil'};try{history.replaceState(vue,'')}catch{}dessiner();scrollTo(0,0)}
 

@@ -1,4 +1,4 @@
-# Suivi du Daara
+# Daara Serigne Mor Diop Leybar
 
 Application pour suivre la mémorisation du Coran, élève par élève : fiche de l'élève, enseignant qui le suit, endroit où il s'est arrêté, suivi par semaine ou par mois.
 
