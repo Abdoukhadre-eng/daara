@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suivi du Daara</title>
+<meta name="description" content="Suivi de la mémorisation du Coran, élève par élève.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b5d3b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--v:#0b5d3b;--v2:#12804f;--p:#edf6f0;--l:#cfe3d6;--t:#13261c;--g:#55695d;--o:#8a4b00;--of:#fff3df;--r:#a3261b;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--t);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #6fbf95;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px}
+.pt{color:var(--g);font-size:14px}
+header{background:var(--v);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;z-index:5}
+.hin{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px}
+.hin img{width:38px;height:38px;border-radius:9px}
+.hin h1{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.hin .et{font-size:12.5px;opacity:.9}
+.hin>div{flex:1;min-width:0}
+.ic{background:none;border:0;color:inherit;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ic svg{width:23px;height:23px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:760px;margin:auto;padding:18px 16px calc(104px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav>div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;padding:8px 0 9px;font-size:12px;color:var(--g);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:23px;height:23px}
+nav .on{color:var(--v);font-weight:700}
+.b{border:1px solid var(--v);background:#fff;color:var(--v);border-radius:10px;padding:11px 15px;min-height:46px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b.f{background:var(--v);color:#fff}
+.b.w{width:100%}
+.b.x{border-color:var(--r);color:var(--r)}
+.b:disabled{opacity:.55}
+.li{background:none;border:0;color:var(--v);font-weight:600;text-decoration:underline;padding:10px 0;text-align:left}
+.bs{display:flex;gap:10px;flex-wrap:wrap}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.liste{border-top:1px solid var(--l)}
+.lg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--l);padding:12px 2px}
+.lg>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.lg b{display:block}
+.dr{text-align:right;flex:none!important;font-variant-numeric:tabular-nums;font-size:14px}
+.av{width:42px;height:42px;flex:none!important;border-radius:21px 21px 8px 8px;background:var(--p);color:var(--v);display:grid;place-items:center;font-weight:700;font-size:15px}
+.bilan{background:var(--p);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.gros{font-size:30px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--l);padding-top:12px}
+.tri b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.tri span{font-size:13px;color:var(--g)}
+.juz{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.juz i{height:20px;border-radius:5px 5px 2px 2px;background:#fff;border:1px solid #9cc4ab;overflow:hidden;display:block}
+.juz i::before{content:"";display:block;height:100%;width:var(--w);background:var(--v2)}
+.mini{height:6px;border-radius:3px;background:var(--l);overflow:hidden;margin-top:6px}
+.mini i{display:block;height:100%;background:var(--v2)}
+form,.fo{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px}
+label small,.aide{font-weight:400;color:var(--g);font-size:14px}
+input,select,textarea{width:100%;min-width:0;border:1px solid #93ab9c;border-radius:10px;padding:11px 12px;background:#fff;min-height:47px;font-size:16px;font-weight:400}
+textarea{min-height:76px;resize:vertical}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sv{grid-template-columns:minmax(0,1fr) 96px;align-items:end}.sv [data-max]{position:absolute;margin-top:80px}.sv label{position:relative}.sv{padding-bottom:18px}
+ol a{color:var(--v)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.ch label{display:block}
+.ch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.ch span{display:grid;place-items:center;text-align:center;border:1px solid #93ab9c;border-radius:10px;min-height:46px;padding:6px 8px;font-size:15px;cursor:pointer}
+.ch input:checked+span{background:var(--v);color:#fff;border-color:var(--v)}
+.ch input:focus-visible+span{outline:3px solid #6fbf95;outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--v);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--v);padding:11px;font-weight:600}
+.seg .on{background:var(--v);color:#fff}
+.per{display:flex;align-items:center;justify-content:space-between;color:var(--v)}
+.per b{text-align:center;color:var(--t)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--p);color:var(--v)}
+.tag.o{background:var(--of);color:var(--o)}
+.info{background:var(--of);color:#5e3400;border-radius:10px;padding:12px 14px;font-size:15px}
+.err{color:var(--r);font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
+dt{color:var(--g)}dd{margin:0;overflow-wrap:anywhere}
+dd a{color:var(--v);font-weight:600}
+.code{font:700 21px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#fff;border:1px dashed var(--v);border-radius:10px;padding:12px;text-align:center;user-select:all}
+.acc{min-height:100dvh;background:var(--v);display:grid;place-items:center;padding:24px 16px}
+.acc>div{background:#fff;border-radius:18px;padding:24px 20px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+.acc img{width:72px;height:72px;border-radius:17px}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:15px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));display:grid;place-items:center;pointer-events:none;z-index:20}
+#toast div{background:var(--t);color:#fff;border-radius:10px;padding:12px 16px;max-width:480px}
+dialog{border:0;border-radius:16px;padding:22px 20px;max-width:400px;width:calc(100% - 32px);color:var(--t)}
+dialog::backdrop{background:#0b2418a8}
+dialog>div{display:flex;flex-direction:column;gap:14px}
+.sig{text-align:center;color:var(--g);font-size:13px}
+.imp{display:none}
+@media print{header,nav,.np,#toast{display:none!important}.imp{display:block}main{padding:0;max-width:none}.lg{break-inside:avoid;padding:7px 0}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+/* Suivi du Daara — conçu et développé par Abdoukhadre Boye */
+const surPages=location.hostname.endsWith('.github.io');
+const OWNER=surPages?location.hostname.split('.')[0]:'Abdoukhadre-eng';
+const REPO=surPages&&location.pathname.split('/')[1]||'daara';
+const BR='donnees', API=`https://api.github.com/repos/${OWNER}/${REPO}/`;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Dates ---------- */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const deIso=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
+const auj=()=>iso(new Date());
+const dt=s=>deIso(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+function periode(type,dec){
+  const d=new Date();d.setHours(12,0,0,0);
+  if(type==='mois'){const a=new Date(d.getFullYear(),d.getMonth()+dec,1),b=new Date(d.getFullYear(),d.getMonth()+dec+1,0);
+    const n=a.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return{a:iso(a),b:iso(b),nom:n[0].toUpperCase()+n.slice(1)}}
+  const a=new Date(d);a.setDate(d.getDate()-(d.getDay()+6)%7+7*dec);const b=new Date(a);b.setDate(a.getDate()+6);
+  return{a:iso(a),b:iso(b),nom:'Du '+a.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+dt(iso(b))};
+}
+
+/* ---------- Coran : [nom, arabe, versets Hafs, versets Warsh, lettres] ---------- */
+const SR=[["Al-Fatihah","الفاتحة",7,7,139],["Al-Baqarah","البقرة",286,285,25988],["Al-Imran","آل عمران",200,200,14824],["An-Nisa","النساء",176,175,16143],["Al-Ma'idah","المائدة",120,122,12105],["Al-An'am","الأنعام",165,167,12587],["Al-A'raf","الأعراف",206,206,14280],["Al-Anfal","الأنفال",75,76,5369],["At-Tawbah","التوبة",129,130,10978],["Yunus","يونس",109,109,7536],["Hud","هود",123,121,7743],["Yusuf","يوسف",111,111,7221],["Ar-Ra'd","الرعد",43,44,3508],["Ibrahim","ابراهيم",52,54,3502],["Al-Hijr","الحجر",99,99,2843],["An-Nahl","النحل",128,128,7727],["Al-Isra","الإسراء",111,110,6577],["Al-Kahf","الكهف",110,105,6500],["Maryam","مريم",98,99,3883],["Taha","طه",135,134,5345],["Al-Anbiya","الأنبياء",112,111,5000],["Al-Hajj","الحج",78,76,5259],["Al-Mu'minun","المؤمنون",118,119,4410],["An-Nur","النور",64,62,5680],["Al-Furqan","الفرقان",77,77,3837],["Ash-Shu'ara","الشعراء",227,226,5580],["An-Naml","النمل",93,95,4751],["Al-Qasas","القصص",88,88,5870],["Al-'Ankabut","العنكبوت",69,69,4261],["Ar-Rum","الروم",60,59,3434],["Luqman","لقمان",34,33,2139],["As-Sajdah","السجدة",30,30,1543],["Al-Ahzab","الأحزاب",73,73,5702],["Saba","سبإ",54,54,3554],["Fatir","فاطر",45,46,3196],["Ya-Sin","يس",83,82,3023],["As-Saffat","الصافات",182,182,3836],["Sad","ص",88,86,3028],["Az-Zumar","الزمر",75,72,4796],["Ghafir","غافر",85,84,5047],["Fussilat","فصلت",54,53,3338],["Ash-Shura","الشورى",53,50,3483],["Az-Zukhruf","الزخرف",89,89,3560],["Ad-Dukhan","الدخان",59,56,1460],["Al-Jathiyah","الجاثية",37,36,2055],["Al-Ahqaf","الأحقاف",35,34,2636],["Muhammad","محمد",38,39,2401],["Al-Fath","الفتح",29,29,2482],["Al-Hujurat","الحجرات",18,18,1521],["Qaf","ق",45,45,1491],["Adh-Dhariyat","الذاريات",60,60,1527],["At-Tur","الطور",49,47,1306],["An-Najm","النجم",62,61,1423],["Al-Qamar","القمر",55,55,1463],["Ar-Rahman","الرحمن",78,77,1657],["Al-Waqi'ah","الواقعة",96,99,1720],["Al-Hadid","الحديد",29,28,2508],["Al-Mujadila","المجادلة",22,21,2020],["Al-Hashr","الحشر",24,24,1938],["Al-Mumtahanah","الممتحنة",13,13,1547],["As-Saf","الصف",14,14,954],["Al-Jumu'ah","الجمعة",11,11,761],["Al-Munafiqun","المنافقون",11,11,790],["At-Taghabun","التغابن",18,18,1076],["At-Talaq","الطلاق",12,12,1189],["At-Tahrim","التحريم",12,12,1086],["Al-Mulk","الملك",30,31,1332],["Al-Qalam","القلم",52,52,1265],["Al-Haqqah","الحاقة",52,52,1113],["Al-Ma'arij","المعارج",44,44,955],["Nuh","نوح",28,30,956],["Al-Jinn","الجن",28,28,1097],["Al-Muzzammil","المزمل",20,18,851],["Al-Muddaththir","المدثر",56,55,1026],["Al-Qiyamah","القيامة",40,39,668],["Al-Insan","الانسان",31,31,1080],["Al-Mursalat","المرسلات",50,50,821],["An-Naba","النبإ",40,40,783],["An-Nazi'at","النازعات",46,45,774],["'Abasa","عبس",42,42,547],["At-Takwir","التكوير",29,29,431],["Al-Infitar","الإنفطار",19,19,330],["Al-Mutaffifin","المطففين",36,36,746],["Al-Inshiqaq","الإنشقاق",25,25,442],["Al-Buruj","البروج",22,22,465],["At-Tariq","الطارق",17,17,252],["Al-A'la","الأعلى",19,19,295],["Al-Ghashiyah","الغاشية",26,26,380],["Al-Fajr","الفجر",30,32,577],["Al-Balad","البلد",20,20,339],["Ash-Shams","الشمس",15,15,250],["Al-Layl","الليل",21,21,313],["Ad-Duha","الضحى",11,11,165],["Ash-Sharh","الشرح",8,8,102],["At-Tin","التين",8,8,158],["Al-'Alaq","العلق",19,20,285],["Al-Qadr","القدر",5,5,113],["Al-Bayyinah","البينة",8,8,401],["Az-Zalzalah","الزلزلة",8,9,156],["Al-'Adiyat","العاديات",11,11,164],["Al-Qari'ah","القارعة",11,10,158],["At-Takathur","التكاثر",8,8,123],["Al-'Asr","العصر",3,3,72],["Al-Humazah","الهمزة",9,9,134],["Al-Fil","الفيل",5,5,96],["Quraysh","قريش",4,5,75],["Al-Ma'un","الماعون",7,6,114],["Al-Kawthar","الكوثر",3,3,42],["Al-Kafirun","الكافرون",6,6,96],["An-Nasr","النصر",3,3,80],["Al-Masad","المسد",5,5,81],["Al-Ikhlas","الإخلاص",4,4,47],["Al-Falaq","الفلق",5,5,72],["An-Nas","الناس",6,6,80]];
+const LT=SR.reduce((t,s)=>t+s[4],0);
+const ay=s=>SR[s-1][db.info.riwaya==='hafs'?2:3];
+const nomS=s=>SR[s-1][0];
+const ordre=sens=>sens==='debut'?SR.map((_,i)=>i+1):[1,...Array.from({length:113},(_,i)=>114-i)];
+/* Avancement dans le sens choisi pour l'élève. La part de chaque sourate dépend de sa longueur réelle. */
+function avance(sens,pos){
+  let v=0,l=0,n=0;
+  if(pos)for(const s of ordre(sens)){const t=ay(s);
+    if(s===pos.s){const x=Math.min(pos.v,t);v+=x;l+=SR[s-1][4]*x/t;if(x===t)n++;break}
+    v+=t;l+=SR[s-1][4];n++}
+  return{v,n,p:l/LT,juz:l/LT*30,fini:n===114};
+}
+const nb1=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
+const pc=p=>p>0&&p<.001?'moins de 0,1 %':nb1(p*100)+' %';
+const NOTES=['Très bien','Bien','Passable','À revoir'];
+const GRADES=['Serigne Daara','Directeur','Oustaz','Oustaza','Assistant','Assistante'];
+
+/* ---------- État ---------- */
+const vide=()=>({info:{nom:'',riwaya:'warsh',rythme:'semaine'},eleves:[],personnel:[],suivis:[]});
+let db=vide(),base=vide(),file=[],sha=null,shaA=null,cle=null,jeton=null,role=null,moi='',demo=false,acces=null;
+let vue={p:'accueil'},per={type:null,dec:0,prof:''},rech='',dernierEnvoi=0,etat='';
+const chef=()=>role==='direction';
+const E=id=>db.eleves.find(x=>x.id===id),P=id=>db.personnel.find(x=>x.id===id);
+const nom=x=>x?`${x.prenom} ${x.nom}`:'';
+const tri=l=>[...l].sort((a,b)=>nom(a).localeCompare(nom(b),'fr'));
+const nomP=id=>{const x=P(id);return x?(x.grade?x.grade+' ':'')+nom(x):''};
+let idx=null;
+function suivisDe(id){if(!idx){idx={};for(const s of db.suivis)(idx[s.e]??=[]).push(s);for(const k in idx)idx[k].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1)}return idx[id]||[]}
+const posDe=(id,max)=>{const l=suivisDe(id);for(let i=l.length-1;i>=0;i--)if(!max||l[i].d<=max)return l[i];return null};
+const dansP=(id,pp)=>suivisDe(id).filter(s=>!s.dep&&s.d>=pp.a&&s.d<=pp.b);
+const lieu=p=>p?`${nomS(p.s)}, verset ${Math.min(p.v,ay(p.s))}`:'Pas encore commencé';
+
+function appliquer(d,op){
+  if(op.t==='info'){Object.assign(d.info,op.o);return}
+  if(op.t==='set'){const l=d[op.c],i=l.findIndex(x=>x.id===op.o.id);i<0?l.push(op.o):l[i]=op.o;return}
+  d[op.c]=d[op.c].filter(x=>x.id!==op.id);
+  if(op.c==='eleves')d.suivis=d.suivis.filter(s=>s.e!==op.id);
+  if(op.c==='personnel')d.eleves.forEach(e=>{if(e.prof===op.id)e.prof=''});
+}
+function recalcul(){db=structuredClone(base);file.forEach(o=>appliquer(db,structuredClone(o)));idx=null}
+function faire(...ops){file.push(...ops);recalcul();if(demo){base=db;file=[];return}garderFile();envoyer()}
+
+/* ---------- Chiffrement ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const cleAes=(raw,ext=false)=>crypto.subtle.importKey('raw',raw,'AES-GCM',ext,['encrypt','decrypt']);
+async function gz(u,F){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new F('gzip'))).arrayBuffer())}
+async function fermer(k,u){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,u))}}
+const ouvrir=async(k,o)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(o.iv)},k,un64(o.ct)));
+async function coder(k,obj){let u=enc.encode(JSON.stringify(obj)),z=0;if(self.CompressionStream){u=await gz(u,CompressionStream);z=1}return JSON.stringify({v:1,z,...await fermer(k,u)})}
+async function decoder(k,t){const o=JSON.parse(t);let u=await ouvrir(k,o);if(o.z)u=await gz(u,DecompressionStream);return JSON.parse(dec.decode(u))}
+const ALPHA='abcdefghjkmnpqrstuvwxyz23456789';
+function nouveauCode(){const c=[];while(c.length<12){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)c.push(ALPHA[x%31])}return c.join('').replace(/(.{4})(?=.)/g,'$1-')}
+const net=c=>c.toLowerCase().replace(/[^a-z0-9]/g,'');
+async function cleCode(code,sel){const k=await crypto.subtle.importKey('raw',enc.encode(net(code)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(sel),iterations:600000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function fabriquer(token,donnees){
+  const raw=crypto.getRandomValues(new Uint8Array(32)),k=await cleAes(raw),sel=b64(crypto.getRandomValues(new Uint8Array(16)));
+  const codes={direction:nouveauCode(),enseignant:nouveauCode()},l=[];
+  for(const r in codes)l.push({r,...await fermer(await cleCode(codes[r],sel),raw)});
+  const a={v:1,nom:donnees.info.nom,sel,codes:l,jeton:await fermer(k,enc.encode(token))};
+  return{k,codes,a,fichiers:{'acces.json':JSON.stringify(a),'donnees.json':await coder(k,donnees)}};
+}
+
+/* ---------- GitHub ---------- */
+class Err extends Error{constructor(m,c){super(m);this.c=c}}
+async function gh(ch,{m='GET',body,brut,tk=jeton}={}){
+  const h={Accept:brut?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(tk)h.Authorization='Bearer '+tk;
+  let r;try{r=await fetch(API+ch,{method:m,headers:h,cache:'no-store',body:body&&JSON.stringify(body)})}catch{throw new Err('Pas de connexion internet.',0)}
+  if(r.status===401&&m==='GET'&&tk)return gh(ch,{brut,tk:''});
+  if(!r.ok)throw new Err('GitHub a répondu : erreur '+r.status,r.status);
+  return brut?r.text():r.json();
+}
+async function lireAcces(){
+  try{return JSON.parse(await gh('contents/acces.json?ref='+BR,{brut:true}))}
+  catch(e){if(e.c===404)return null;
+    if(e.c===403||e.c===429){let r;try{r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/acces.json`,{cache:'no-store'})}catch{throw e}if(r.ok)return r.json();if(r.status===404)return null}
+    throw e}
+}
+async function publier(fichiers,tk,creer){
+  const tree=Object.entries(fichiers).map(([path,content])=>({path,mode:'100644',type:'blob',content}));
+  if(creer){
+    const t=await gh('git/trees',{m:'POST',tk,body:{tree}});
+    const c=await gh('git/commits',{m:'POST',tk,body:{message:'Création des données du daara',tree:t.sha,parents:[]}});
+    await gh('git/refs',{m:'POST',tk,body:{ref:'refs/heads/'+BR,sha:c.sha}});return}
+  const ref=await gh('git/ref/heads/'+BR,{tk}),co=await gh('git/commits/'+ref.object.sha,{tk});
+  const t=await gh('git/trees',{m:'POST',tk,body:{base_tree:co.tree.sha,tree}});
+  const c=await gh('git/commits',{m:'POST',tk,body:{message:'Mise à jour des accès',tree:t.sha,parents:[ref.object.sha]}});
+  await gh('git/refs/heads/'+BR,{m:'PATCH',tk,body:{sha:c.sha}});
+}
+async function tirer(){
+  const k=cle,l=await gh('contents/?ref='+BR),fa=l.find(f=>f.name==='acces.json'),fd=l.find(f=>f.name==='donnees.json');
+  let nd=null,na=null,nj=jeton;
+  try{
+    if(fa&&fa.sha!==shaA){na=JSON.parse(await gh('git/blobs/'+fa.sha,{brut:true}));nj=dec.decode(await ouvrir(k,na.jeton))}
+    if(fd&&fd.sha!==sha){const t=await gh('git/blobs/'+fd.sha,{brut:true});nd=[await decoder(k,t),t]}
+  }catch(e){if(e instanceof Err)throw e;throw new Err('Les codes du daara ont changé. Entrez le nouveau code.',-1)}
+  if(k!==cle)return false;
+  if(na){acces=na;shaA=fa.sha;jeton=nj;ls('acces',JSON.stringify(na))}
+  if(!nd)return false;
+  base=nd[0];sha=fd.sha;ls('donnees',nd[1]);recalcul();return true;
+}
+let occupe=false;
+async function envoyer(){
+  if(occupe||demo||!file.length||!cle)return;occupe=true;montrer('Enregistrement…');
+  try{
+    for(let i=0;;i++){
+      const n=file.length,ops=structuredClone(file);
+      try{
+        if(!sha||i)await tirer();
+        const d=structuredClone(base);ops.forEach(o=>appliquer(d,o));
+        const t=await coder(cle,d);
+        const r=await gh('contents/donnees.json',{m:'PUT',body:{message:'Mise à jour du suivi',branch:BR,sha,content:b64(enc.encode(t))}});
+        base=d;sha=r.content.sha;dernierEnvoi=Date.now();file.splice(0,n);ls('donnees',t);await garderFile();recalcul();
+        if(!file.length)break;i=-1;
+      }catch(e){if((e.c===409||e.c===422)&&i<6){await attendre(500+i*900+Math.random()*700);continue}throw e}
+    }
+    montrer('');
+  }catch(e){
+    if(e.c===-1){occupe=false;return sortir(e.message)}
+    montrer(e.c===0?'Hors connexion : saisies gardées ici':[401,403,404].includes(e.c)?'Clé GitHub refusée : voir la direction':'Pas encore envoyé, nouvel essai bientôt');
+  }finally{occupe=false}
+}
+async function actualiser(){
+  if(demo||!cle||occupe)return;
+  if(file.length)return envoyer();
+  if(Date.now()-dernierEnvoi<20000)return;
+  try{const c=await tirer();montrer('');if(c&&!$('form'))dessiner()}
+  catch(e){if(e.c===-1)sortir(e.message);else if(e.c===0)montrer('Hors connexion')}
+}
+function montrer(t){etat=t;const x=$('#etat');if(x)x.textContent=t||sousTitre()}
+const sousTitre=()=>demo?'Démonstration : noms inventés':chef()?'Direction':'Enseignant';
+
+/* ---------- Mémoire du téléphone (toujours chiffrée) ---------- */
+const PRE='daara:'+REPO+':';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(PRE+k);if(v===null)localStorage.removeItem(PRE+k);else localStorage.setItem(PRE+k,v)}catch{}return null}
+async function garderFile(){if(!file.length)return ls('file',null);const f=structuredClone(file),k=cle;const t=await coder(k,f);if(file.length&&k===cle)ls('file',t)}
+function idb(mode,fn){return new Promise((ok,ko)=>{const o=indexedDB.open(PRE,1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>ko(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{o.result.close();ok(r&&r.result)};t.onerror=()=>ko(t.error)}})}
+const garderSession=()=>idb('readwrite',s=>s.put({cle,role,moi},'session')).catch(()=>{});
+async function sortir(msg){
+  if(!demo){await idb('readwrite',s=>s.delete('session')).catch(()=>{});['file','donnees'].forEach(k=>ls(k,null))}
+  const etaitDemo=demo;cle=jeton=sha=shaA=role=null;moi='';demo=false;file=[];base=vide();recalcul();vue={p:'accueil'};per={type:null,dec:0,prof:''};
+  if(etaitDemo&&!acces)return demarrer();
+  ecranCode(msg)}
+
+/* ---------- Petits outils d'écran ---------- */
+const I={accueil:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',eleves:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M18 14c3 1 4 4 4 7"/>',reciter:'<path d="M12 6c-2-2-5-3-9-3v15c4 0 7 1 9 3 2-2 5-3 9-3V3c-4 0-7 1-9 3zM12 6v15"/>',suivi:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',personnel:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>',reglages:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',ret:'<path d="M15 5l-7 7 7 7"/>',av:'<path d="M9 5l7 7-7 7"/>'};
+const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+let tT;function toast(t){$('#toast').innerHTML=`<div>${esc(t)}</div>`;clearTimeout(tT);tT=setTimeout(()=>$('#toast').innerHTML='',3500)}
+function demander(titre,texte,oui){return new Promise(r=>{const d=$('#dlg');d.innerHTML=`<div><h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="bs"><button class="b x" value="1">${esc(oui)}</button><button class="b" value="">Annuler</button></div></div>`;
+  d.returnValue='';d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};d.onclose=()=>r(d.returnValue==='1');d.showModal()})}
+const ini=x=>esc(((x.prenom||' ')[0]+(x.nom||' ')[0]).toUpperCase());
+const telNet=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);return n.length===9?'221'+n:n};
+const liensTel=(t,msg='')=>t?`<a href="tel:+${telNet(t)}">${esc(t)}</a> · <a href="https://wa.me/${telNet(t)}${msg?'?text='+encodeURIComponent(msg):''}" target="_blank" rel="noopener">WhatsApp</a>`:'–';
+const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(t)}</option>`;
+const optProf=s=>opt('','— Choisir —',s||'')+tri(db.personnel).map(p=>opt(p.id,nomP(p.id),s)).join('');
+const optSour=(sens,s)=>ordre(sens).map(n=>`<option value="${n}"${n===s?' selected':''}>${n}. ${esc(nomS(n))} — ${SR[n-1][1]}</option>`).join('');
+const champ=(l,n,v,a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
+const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av">${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||pc(a.p)}</div></button>`};
+
+/* ---------- Pages ---------- */
+const pages={
+accueil(){
+  const t=db.info.rythme,pp=periode(t,0),mes=moi?db.eleves.filter(e=>e.prof===moi):db.eleves;
+  const act=mes.filter(e=>!avance(e.sens,posDe(e.id)).fini),reste=tri(act.filter(e=>!dansP(e.id,pp).length));
+  const fini=db.eleves.filter(e=>avance(e.sens,posDe(e.id)).fini).length;
+  if(!db.eleves.length)return`<h2>Bienvenue</h2>${chef()?`<p>Commencez par ajouter les enseignants, puis les élèves. Chaque élève sera relié à l’enseignant qui le suit.</p><div class="bs"><button class="b f" data-a="formP">Ajouter un enseignant</button><button class="b" data-a="formE">Ajouter un élève</button></div>`:'<p>La direction n’a pas encore ajouté d’élèves.</p>'}`;
+  return`<div class="bilan"><div><div class="gros">${act.length-reste.length} sur ${act.length}</div><p>${moi?'de vos élèves ont récité':'élèves ont récité'} ${t==='mois'?'ce mois-ci':'cette semaine'}</p><p class="pt">${esc(pp.nom)}</p></div>
+  <div class="tri"><div><b>${db.eleves.length}</b><span>élèves</span></div><div><b>${db.personnel.length}</b><span>enseignants</span></div><div><b>${fini}</b><span>${fini>1?'ont':'a'} mémorisé le Coran</span></div></div></div>
+  ${reste.length?`<div><h2>À faire réciter</h2><p class="pt">Touchez un élève pour noter où il s’est arrêté.</p></div><div class="liste">${reste.map(e=>ligneE(e,'<span class="tag o">À noter</span>','reciterE')).join('')}</div>`:act.length?'<p>Tous les élèves ont récité. Machallah !</p>':'<p>Aucun élève à faire réciter.</p>'}`;
+},
+eleves(){
+  const q=rech.toLowerCase(),l=tri(db.eleves).filter(e=>(nom(e)+' '+e.parent+' '+nomP(e.prof)).toLowerCase().includes(q));
+  return`<div class="tete"><h2>Élèves (${db.eleves.length})</h2>${chef()?'<button class="b f" data-a="formE">Ajouter</button>':''}</div>
+  <input id="rech" type="search" placeholder="Chercher un élève, un parent…" aria-label="Chercher un élève" value="${esc(rech)}">
+  <div class="liste">${l.map(e=>ligneE(e)).join('')||`<p class="lg">${db.eleves.length?'Aucun élève trouvé.':'Aucun élève pour le moment.'}</p>`}</div>`;
+},
+eleve(){
+  const e=E(vue.id);if(!e)return pages.eleves();
+  const p=posDe(e.id),a=avance(e.sens,p),l=[...suivisDe(e.id)].reverse(),j=[...Array(30)].map((_,i)=>`<i style="--w:${Math.max(0,Math.min(1,a.juz-i))*100}%"></i>`).join('');
+  const msg=`Assalamou aleykoum. Suivi de ${nom(e)}${db.info.nom?' – '+db.info.nom:''} :\n${p?`Il/elle s’est arrêté(e) à la sourate ${lieu(p)} (${dt(p.d)}).`:'La mémorisation n’a pas encore commencé.'}\nSourates terminées : ${a.n} sur 114.${p&&p.n?`\nAppréciation : ${p.n}.`:''}${P(e.prof)?`\nEnseignant : ${nomP(e.prof)}.`:''}`;
+  return`<button class="li np" data-a="aller" data-p="eleves">← Tous les élèves</button><h2>${esc(nom(e))}</h2>
+  <div class="bilan"><div><p class="pt">S’est arrêté(e) à</p><div class="gros" style="font-size:24px">${esc(a.fini?'Coran mémorisé, Machallah !':lieu(p))}</div>${p?`<p class="pt">${p.dep?'Position de départ, ':''}le ${dt(p.d)}</p>`:''}</div>
+  <div><div class="juz" role="img" aria-label="${nb1(a.juz)} juz sur 30">${j}</div><p class="pt" style="margin-top:7px">Environ ${nb1(a.juz)} juz sur 30 · ${pc(a.p)} du Coran · ${a.n} sourate${a.n>1?'s':''} terminée${a.n>1?'s':''}</p></div>
+  <div class="bs np"><button class="b f" data-a="reciterE" data-id="${e.id}">Noter une récitation</button>${e.tel?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${telNet(e.tel)}?text=${encodeURIComponent(msg)}">Informer le parent</a>`:''}</div></div>
+  <dl><dt>Suivi par</dt><dd>${P(e.prof)?`<b>${esc(nomP(e.prof))}</b>`:'<span class="tag o">Aucun enseignant</span>'}</dd><dt>Parent</dt><dd>${esc(e.parent||'–')}</dd><dt>Téléphone</dt><dd>${liensTel(e.tel)}</dd><dt>Adresse</dt><dd>${esc(e.adresse||'–')}</dd></dl>
+  <h3>Récitations</h3><div class="liste">${l.map(s=>`<div class="lg"><div><b>${esc(lieu(s))}</b><span class="pt">${dt(s.d)}${s.dep?' · Position de départ':''}${s.p&&P(s.p)?' · '+esc(nomP(s.p)):''}</span>${s.o?`<p style="font-size:15px">${esc(s.o)}</p>`:''}</div><div class="dr">${s.n?`<span class="tag${s.n==='À revoir'?' o':''}">${esc(s.n)}</span><br>`:''}<button class="li np" data-a="supS" data-id="${s.id}">Effacer</button></div></div>`).join('')||'<p class="lg">Aucune récitation notée.</p>'}</div>
+  ${chef()?`<div class="bs np"><button class="b" data-a="formE" data-id="${e.id}">Modifier la fiche</button><button class="b x" data-a="supE" data-id="${e.id}">Retirer l’élève</button></div>`:''}`;
+},
+formE(){
+  const e=E(vue.id)||{sens:'fin'};
+  return`<h2>${vue.id?'Modifier la fiche':'Nouvel élève'}</h2><form data-f="eleve">
+  <div class="deux">${champ('Prénom','prenom',e.prenom,'required autocomplete="off"')}${champ('Nom','nom',e.nom,'required autocomplete="off"')}</div>
+  ${champ('Nom du parent','parent',e.parent,'autocomplete="off"')}${champ('Téléphone du parent','tel',e.tel,'type="tel" inputmode="tel" autocomplete="off"')}${champ('Adresse','adresse',e.adresse,'autocomplete="off"')}
+  <label>Enseignant qui le suit<select name="prof">${optProf(e.prof)}</select>${db.personnel.length?'':'<small>Ajoutez d’abord les enseignants dans « Personnel ».</small>'}</label>
+  <fieldset><legend>Il mémorise dans quel sens ?</legend><div class="ch"><label><input type="radio" name="sens" value="fin"${e.sens!=='debut'?' checked':''}><span>De An-Nas vers Al-Baqarah</span></label><label><input type="radio" name="sens" value="debut"${e.sens==='debut'?' checked':''}><span>De Al-Baqarah vers An-Nas</span></label></div></fieldset>
+  ${vue.id?'':`<div class="deux sv"><label>Il est déjà à quelle sourate ?<select name="s" data-sour><option value="">Pas encore commencé</option>${optSour('fin')}</select></label><label>Verset<input name="v" type="number" inputmode="numeric" min="1"><small data-max></small></label></div>`}
+  <div class="bs"><button class="b f">Enregistrer</button><button type="button" class="b" data-a="retour">Annuler</button></div></form>`;
+},
+reciter(){
+  const e=E(vue.id);
+  if(!db.eleves.length)return'<h2>Noter une récitation</h2><p>Il n’y a pas encore d’élève dans la liste.</p>';
+  const mes=moi?tri(db.eleves.filter(x=>x.prof===moi)):[],aut=tri(db.eleves.filter(x=>!moi||x.prof!==moi)),o=l=>l.map(x=>opt(x.id,nom(x),vue.id)).join('');
+  const p=e&&posDe(e.id),s=p?p.s:e?ordre(e.sens)[0]:0;
+  return`<h2>Noter une récitation</h2><form data-f="suivi"><label>Élève<select name="e" data-elv required><option value="">— Choisir l’élève —</option>${mes.length?`<optgroup label="Mes élèves">${o(mes)}</optgroup><optgroup label="Autres élèves">${o(aut)}</optgroup>`:o(aut)}</select></label>
+  ${e?`<p class="pt">La dernière fois : ${esc(lieu(p))}${p?' ('+dt(p.d)+')':''}</p>
+  <div class="deux sv"><label>Arrêté à la sourate<select name="s" data-sour required>${optSour(e.sens,s)}</select></label><label>Verset<input name="v" type="number" inputmode="numeric" min="1" max="${ay(s)}" required><small data-max>sur ${ay(s)}</small></label></div>
+  <button type="button" class="b" data-a="finS">Sourate terminée</button>
+  <fieldset><legend>Appréciation</legend><div class="ch">${NOTES.map((n,i)=>`<label><input type="radio" name="n" value="${n}"${i===1?' checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
+  <label>Récité devant<select name="p">${optProf(P(moi)?moi:e.prof)}</select></label>
+  <label>Date<input type="date" name="d" value="${auj()}" max="${auj()}" required></label>
+  <label>Observation (facultatif)<textarea name="o" maxlength="300"></textarea></label><button class="b f w">Enregistrer</button>`:''}</form>`;
+},
+suivi(){
+  per.type??=db.info.rythme;const pp=periode(per.type,per.dec),l=lignesSuivi(pp),n=l.filter(x=>x.nb).length;
+  return`<p class="imp"><b>${esc(db.info.nom)}</b></p><h2>Suivi de la mémorisation</h2>
+  <div class="seg np"><button data-a="type" data-v="semaine" class="${per.type==='semaine'?'on':''}">Par semaine</button><button data-a="type" data-v="mois" class="${per.type==='mois'?'on':''}">Par mois</button></div>
+  <div class="per"><button class="ic np" data-a="dec" data-v="-1" aria-label="Période précédente">${ico('ret')}</button><b>${esc(pp.nom)}</b><button class="ic np" data-a="dec" data-v="1" aria-label="Période suivante"${per.dec>=0?' disabled style="opacity:.3"':''}>${ico('av')}</button></div>
+  <label class="np">Enseignant<select id="fprof">${opt('','Tous les enseignants',per.prof)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),per.prof)).join('')}</select></label>
+  <p><b>${n} élève${n>1?'s':''} sur ${l.length}</b> ${n>1?'ont':'a'} récité.</p>
+  <div class="liste">${l.map(x=>`<button class="lg" data-a="voirE" data-id="${x.e.id}"><div><b>${esc(nom(x.e))}</b><span class="pt">${x.nb?`${esc(lieu(x.av))} → <strong>${esc(lieu(x.ap))}</strong>`:esc(lieu(x.ap))}<br>${esc(nomP(x.e.prof)||'Aucun enseignant')}</span></div><div class="dr">${x.nb?`<span class="tag${x.dv>0?'':' o'}">${x.dv>0?'+'+x.dv+' versets':x.dv<0?'Révision':'Même place'}</span><br><span class="pt">${esc(x.note||'')}</span>`:x.fini?'<span class="tag">Terminé</span>':'<span class="tag o">Pas récité</span>'}</div></button>`).join('')||'<p class="lg">Aucun élève.</p>'}</div>
+  <div class="bs np"><button class="b" data-a="imprimer">Imprimer</button><button class="b" data-a="excel">Fichier Excel (CSV)</button></div>`;
+},
+personnel(){
+  return`<div class="tete"><h2>Personnel (${db.personnel.length})</h2>${chef()?'<button class="b f" data-a="formP">Ajouter</button>':''}</div>
+  <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av">${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt">${esc(p.grade||'Grade non précisé')}</span></div><div class="dr">${n} élève${n>1?'s':''}</div></button>`}).join('')||'<p class="lg">Aucun enseignant pour le moment.</p>'}</div>`;
+},
+prof(){
+  const p=P(vue.id);if(!p)return pages.personnel();const l=tri(db.eleves.filter(e=>e.prof===p.id));
+  return`<button class="li np" data-a="aller" data-p="personnel">← Tout le personnel</button><h2>${esc(nom(p))}</h2><dl><dt>Grade</dt><dd>${esc(p.grade||'–')}</dd><dt>Téléphone</dt><dd>${liensTel(p.tel)}</dd><dt>Adresse</dt><dd>${esc(p.adresse||'–')}</dd></dl>
+  <h3>Élèves qu’il suit (${l.length})</h3><div class="liste">${l.map(e=>ligneE(e)).join('')||'<p class="lg">Aucun élève.</p>'}</div>
+  ${chef()?`<div class="bs"><button class="b" data-a="formP" data-id="${p.id}">Modifier la fiche</button><button class="b x" data-a="supP" data-id="${p.id}">Retirer</button></div>`:''}`;
+},
+formP(){
+  const p=P(vue.id)||{};
+  return`<h2>${vue.id?'Modifier la fiche':'Nouvel enseignant'}</h2><form data-f="prof"><div class="deux">${champ('Prénom','prenom',p.prenom,'required autocomplete="off"')}${champ('Nom','nom',p.nom,'required autocomplete="off"')}</div>
+  ${champ('Grade','grade',p.grade,'list="gr" autocomplete="off" placeholder="Oustaz, Serigne Daara…"')}<datalist id="gr">${GRADES.map(g=>`<option value="${g}">`).join('')}</datalist>
+  ${champ('Téléphone','tel',p.tel,'type="tel" inputmode="tel" autocomplete="off"')}${champ('Adresse','adresse',p.adresse,'autocomplete="off"')}
+  <div class="bs"><button class="b f">Enregistrer</button><button type="button" class="b" data-a="retour">Annuler</button></div></form>`;
+},
+reglages(){
+  const i=db.info;
+  return`<h2>Réglages</h2>
+  <label>Qui utilise ce téléphone ?<select id="moi">${opt('','Non précisé',moi)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),moi)).join('')}</select><small>L’accueil montre alors seulement les élèves de cet enseignant.</small></label>
+  ${chef()?`<form data-f="info">${champ('Nom du daara','nom',i.nom,'required')}
+  <fieldset><legend>On suit les élèves</legend><div class="ch"><label><input type="radio" name="rythme" value="semaine"${i.rythme!=='mois'?' checked':''}><span>Chaque semaine</span></label><label><input type="radio" name="rythme" value="mois"${i.rythme==='mois'?' checked':''}><span>Chaque mois</span></label></div></fieldset>
+  <fieldset><legend>Lecture du Coran (numéros des versets)</legend><div class="ch"><label><input type="radio" name="riwaya" value="warsh"${i.riwaya!=='hafs'?' checked':''}><span>Warsh</span></label><label><input type="radio" name="riwaya" value="hafs"${i.riwaya==='hafs'?' checked':''}><span>Hafs</span></label></div></fieldset><button class="b f">Enregistrer</button></form>
+  ${demo?'':`<h3>Codes d’accès</h3><p class="aide">Si un code est perdu ou si quelqu’un quitte le daara, créez de nouveaux codes. Les anciens ne marcheront plus.</p><div class="bs"><button class="b" data-a="codes">Créer de nouveaux codes</button></div>
+  <h3>Clé GitHub</h3><form data-f="cle"><label>Nouvelle clé<input name="t" type="password" autocomplete="off" required><small>Seulement si l’ancienne ne marche plus.</small></label><button class="b">Remplacer la clé</button></form>`}`:''}
+  <div class="bs"><button class="b" data-a="sortir">${demo?'Quitter la démonstration':'Se déconnecter'}</button></div>
+  <p class="sig">Conçu et développé par Abdoukhadre Boye</p>`;
+}};
+function lignesSuivi(pp){
+  const veille=iso(new Date(deIso(pp.a).getTime()-432e5));
+  return tri(db.eleves).filter(e=>!per.prof||e.prof===per.prof).map(e=>{
+    const f=dansP(e.id,pp),dep=suivisDe(e.id).filter(s=>s.dep&&s.d<=pp.b).pop(),av=posDe(e.id,veille)||dep||null,ap=posDe(e.id,pp.b);
+    const A=avance(e.sens,av),B=avance(e.sens,ap);return{e,nb:f.length,av,ap,dv:B.v-A.v,note:f.length?f.at(-1).n:'',fini:B.fini}});
+}
+const PG={eleve:'eleves',formE:'eleves',prof:'personnel',formP:'personnel'};
+function dessiner(){
+  if(!role)return;const y=PG[vue.p]||vue.p;
+  $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(db.info.nom||'Suivi du Daara')}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="Réglages">${ico('reglages')}</button></div></header>
+  <main>${pages[vue.p]()}</main><nav aria-label="Menu"><div>${[['accueil','Accueil'],['eleves','Élèves'],['reciter','Réciter'],['suivi','Suivi'],['personnel','Personnel']].map(([p,t])=>`<button data-a="aller" data-p="${p}" class="${y===p?'on':''}"${y===p?' aria-current="page"':''}>${ico(p)}${t}</button>`).join('')}</div></nav>`;
+}
+function aller(p,id,rempl){
+  if(vue.p===p&&vue.id===id&&!rempl){dessiner();return}
+  vue={p,id};try{history[rempl?'replaceState':'pushState'](vue,'')}catch{}dessiner();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(!role)return;vue=e.state&&e.state.p?e.state:{p:'accueil'};dessiner();scrollTo(0,0)});
+
+/* ---------- Écrans d'entrée ---------- */
+const carte=h=>$('#app').innerHTML=`<div class="acc"><div>${h}</div></div>`;
+const btnDemo='<button class="li" data-a="demo" style="text-align:center">Voir une démonstration</button>';
+function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${esc(acces&&acces.nom||'Suivi du Daara')}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
+function ecranInstall(){carte(`<img src="icon-192.png" alt=""><h2>Première installation</h2><p>À faire une seule fois, par le responsable. Ensuite, tout le monde entre avec un simple code.</p>
+  <ol><li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page des clés GitHub</a>.</li><li>Token name : <b>daara</b>. Expiration : <b>No expiration</b>.</li><li>Repository access : <b>Only select repositories</b>, puis <b>${esc(REPO)}</b>.</li><li>Permissions : <b>Contents</b>, mettre <b>Read and write</b>.</li><li>Touchez <b>Generate token</b> et copiez la clé.</li></ol>
+  <form data-f="install"><label>Nom du daara<input name="nom" required autocomplete="off"></label><label>Clé GitHub<input name="t" type="password" required autocomplete="off"></label><p class="err" role="alert"></p><button class="b f w">Installer</button></form>${btnDemo}`)}
+function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Notez-les maintenant dans un endroit sûr. Ils ne seront plus affichés.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nCode enseignants : ${c.enseignant}">Copier les deux codes</button><button class="b f" data-a="entrer">C’est noté, continuer</button>`)}
+function verifCle(e){return e.c===401?'Cette clé n’est pas valable. Recopiez-la entièrement.':e.c===403||e.c===404?`La clé n’a pas accès au dépôt « ${REPO} » en écriture. Vérifiez les étapes 3 et 4.`:e.c===422?'Le daara est déjà installé. Fermez puis rouvrez l’application.':e.message}
+async function demarrer(){
+  carte('<p>Ouverture…</p>');
+  const s=await idb('readonly',x=>x.get('session')).catch(()=>null);
+  if(s&&s.cle&&ls('donnees')&&ls('acces')){
+    try{cle=s.cle;acces=JSON.parse(ls('acces'));base=await decoder(cle,ls('donnees'));jeton=dec.decode(await ouvrir(cle,acces.jeton));role=s.role;moi=s.moi||'';
+      const f=ls('file');if(f)file=await decoder(cle,f);recalcul();entrer();actualiser();return}
+    catch{cle=jeton=role=null;file=[]}}
+  try{acces=await lireAcces();acces?ecranCode():ecranInstall()}
+  catch(e){carte(`<h2>Suivi du Daara</h2><p>${esc(e.message)}</p><button class="b f" data-a="recharger">Réessayer</button>${btnDemo}`)}
+}
+function entrer(){vue={p:'accueil'};try{history.replaceState(vue,'')}catch{}dessiner();scrollTo(0,0)}
+
+/* ---------- Démonstration ---------- */
+function lancerDemo(){
+  demo=true;role='direction';moi='';file=[];const d=vide();d.info.nom='Daara (exemple)';
+  d.personnel=[['Modou','Exemple','Serigne Daara'],['Awa','Modèle','Oustaza'],['Ibrahima','Essai','Oustaz']].map((x,i)=>({id:'p'+i,prenom:x[0],nom:x[1],grade:x[2],tel:'77 000 00 0'+i,adresse:'Dakar'}));
+  [['Fatou','Diop',36,40],['Cheikh','Ndiaye',78,40],['Mariama','Fall',93,6],['Ousmane','Sarr',2,140],['Aminata','Ba',67,31],['Moussa','Sow',112,4],['Khady','Gueye',87,10],['Abdou','Seck',2,285]].forEach((x,i)=>{
+    const e={id:'e'+i,prenom:x[0],nom:x[1],parent:'Parent de '+x[0],tel:'77 000 00 1'+i,adresse:'Dakar',prof:'p'+i%3,sens:'fin'};d.eleves.push(e);
+    const o=ordre('fin'),k=o.indexOf(x[2]);
+    [4,3,2,1,0].forEach(w=>{const j=new Date();j.setDate(j.getDate()-7*w);if(w===0&&(i%3===1||i===7))return;
+      const s=w?o[Math.max(0,k-w)]:x[2];d.suivis.push({id:'s'+i+(9-w),e:e.id,d:iso(j),s,v:w?SR[s-1][3]:x[3],n:NOTES[(i+w)%4],p:e.prof,o:'',...(w===4?{dep:1,n:'',p:''}:{})})})});
+  base=d;recalcul();entrer();
+}
+
+/* ---------- Actions ---------- */
+function majVerset(f){const s=+f.s.value,m=$('[data-max]',f);f.v.value='';if(s){f.v.max=ay(s);m.textContent='sur '+ay(s);f.v.required=true}else{f.v.removeAttribute('max');m.textContent='';f.v.required=false}}
+const A={
+  aller:b=>aller(b.dataset.p),voirE:b=>aller('eleve',b.dataset.id),voirP:b=>aller('prof',b.dataset.id),formE:b=>aller('formE',b.dataset.id),formP:b=>aller('formP',b.dataset.id),reciterE:b=>aller('reciter',b.dataset.id),
+  retour(){const f=vue.p==='formE'?['eleve','eleves']:['prof','personnel'];vue.id?aller(f[0],vue.id,true):aller(f[1],undefined,true)},
+  finS(b){const f=b.closest('form');f.v.value=ay(+f.s.value);toast('Verset '+f.v.value+' : sourate terminée')},
+  async supE(b){const e=E(b.dataset.id);if(await demander('Retirer '+nom(e)+' ?','Sa fiche et toutes ses récitations seront effacées.','Retirer')){faire({t:'del',c:'eleves',id:e.id});aller('eleves',undefined,true);toast('Élève retiré')}},
+  async supP(b){const p=P(b.dataset.id);if(await demander('Retirer '+nom(p)+' ?','Ses élèves restent, mais sans enseignant.','Retirer')){if(moi===p.id){moi='';if(!demo)garderSession()}faire({t:'del',c:'personnel',id:p.id});aller('personnel',undefined,true);toast('Enseignant retiré')}},
+  async supS(b){if(await demander('Effacer cette récitation ?','La position de l’élève sera celle d’avant.','Effacer')){faire({t:'del',c:'suivis',id:b.dataset.id});dessiner()}},
+  type(b){per.type=b.dataset.v;per.dec=0;dessiner()},dec(b){per.dec=Math.min(0,per.dec+ +b.dataset.v);dessiner()},
+  imprimer:()=>print(),
+  excel(){const pp=periode(per.type,per.dec),q=x=>'"'+String(x??'').replace(/^(?=[=+\-@\t])/,"'").replace(/"/g,'""')+'"';
+    const r=[['Prénom','Nom','Parent','Téléphone','Adresse','Enseignant','Avant','Arrêté à','Versets en plus','Appréciation','Récitations','Sourates terminées','% du Coran'],...lignesSuivi(pp).map(x=>{const a=avance(x.e.sens,x.ap);return[x.e.prenom,x.e.nom,x.e.parent,x.e.tel,x.e.adresse,nomP(x.e.prof),lieu(x.av),lieu(x.ap),Math.max(0,x.dv),x.note,x.nb,a.n,nb1(a.p*100)]})];
+    const u=URL.createObjectURL(new Blob(['\ufeff'+r.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`suivi-daara-${pp.a}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+  async codes(b){if(!await demander('Créer de nouveaux codes ?','Tout le monde devra entrer le nouveau code. Prévenez les enseignants.','Créer'))return;
+    b.disabled=true;try{if(file.length)await envoyer();if(file.length||occupe)throw new Err('Des saisies ne sont pas encore envoyées. Réessayez dans un instant.');await tirer();const f=await fabriquer(jeton,base);await publier(f.fichiers,jeton);cle=f.k;acces=f.a;sha=shaA=null;await garderSession();ls('acces',f.fichiers['acces.json']);ls('donnees',f.fichiers['donnees.json']);dernierEnvoi=Date.now();ecranCodes(f.codes)}catch(e){toast(e.message);b.disabled=false}},
+  async copier(b){try{await navigator.clipboard.writeText(b.dataset.v);toast('Codes copiés')}catch{toast('Copie impossible : notez-les à la main')}},
+  entrer,recharger:()=>demarrer(),demo:lancerDemo,
+  async sortir(){if(file.length&&!demo&&!await demander('Se déconnecter ?','Des saisies ne sont pas encore envoyées. Elles seront perdues.','Se déconnecter'))return;sortir()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
+document.addEventListener('input',e=>{if(e.target.id==='rech'){rech=e.target.value;const c=e.target.selectionStart;dessiner();const r=$('#rech');r.focus();r.setSelectionRange(c,c)}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fprof'){per.prof=t.value;dessiner()}
+  else if(t.id==='moi'){moi=t.value;if(!demo)garderSession();toast('Enregistré')}
+  else if('elv'in t.dataset)aller('reciter',t.value||undefined,true);
+  else if('sour'in t.dataset)majVerset(t.form);
+  else if(t.name==='sens'&&t.form.s){const v=+t.form.s.value;t.form.s.innerHTML='<option value="">Pas encore commencé</option>'+optSour(t.value,v)}
+});
+const F={
+  eleve(v){const id=vue.id||uid(),o={...(E(id)||{}),id};for(const k of['prenom','nom','parent','tel','adresse','prof','sens'])o[k]=(v[k]||'').trim();
+    const ops=[{t:'set',c:'eleves',o}];if(!vue.id&&v.s)ops.push({t:'set',c:'suivis',o:{id:uid(),e:id,d:auj(),s:+v.s,v:+v.v,dep:1}});
+    faire(...ops);toast(vue.id?'Fiche modifiée':'Élève ajouté');aller('eleve',id,true)},
+  prof(v){const id=vue.id||uid(),o={id};for(const k of['prenom','nom','grade','tel','adresse'])o[k]=v[k].trim();faire({t:'set',c:'personnel',o});toast(vue.id?'Fiche modifiée':'Enseignant ajouté');aller('prof',id,true)},
+  suivi(v){const e=E(v.e);faire({t:'set',c:'suivis',o:{id:uid(),e:v.e,d:v.d,s:+v.s,v:+v.v,n:v.n,p:v.p,o:v.o.trim()}});toast('Noté pour '+nom(e));aller('accueil',undefined,true)},
+  info(v){faire({t:'info',o:{nom:v.nom.trim(),rythme:v.rythme,riwaya:v.riwaya}});per.type=null;dessiner();toast('Réglages enregistrés')},
+  async code(v,f){
+    const w=await cleCode(v.c,acces.sel);let ok=null;
+    for(const c of acces.codes)try{ok={r:c.r,raw:await ouvrir(w,c)};break}catch{}
+    if(!ok){let n=null;try{n=await lireAcces()}catch{}if(n&&n.sel!==acces.sel){acces=n;return F.code(v,f)}throw new Err('Ce code n’est pas bon. Vérifiez chaque lettre.')}
+    cle=await cleAes(ok.raw);jeton=dec.decode(await ouvrir(cle,acces.jeton));
+    try{await tirer()}catch(e){cle=jeton=null;throw e}
+    role=ok.r;await garderSession();entrer()},
+  async install(v){
+    const t=v.t.trim(),d=vide();d.info.nom=v.nom.trim();
+    try{const f=await fabriquer(t,d);await publier(f.fichiers,t,true);
+      cle=f.k;jeton=t;acces=f.a;base=d;role='direction';sha=shaA=null;recalcul();ls('acces',f.fichiers['acces.json']);ls('donnees',f.fichiers['donnees.json']);await garderSession();ecranCodes(f.codes)}
+    catch(e){throw new Err(verifCle(e))}},
+  async cle(v){const t=v.t.trim(),a={...acces,jeton:await fermer(cle,enc.encode(t))};try{await publier({'acces.json':JSON.stringify(a)},t)}catch(e){throw new Err(verifCle(e))}
+    acces=a;jeton=t;ls('acces',JSON.stringify(a));toast('Clé remplacée');dessiner();envoyer()}
+};
+document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=$('button.b:not([type=button])',f),er=$('.err',f);
+  if(er)er.textContent='';if(b)b.disabled=true;
+  try{await F[f.dataset.f](v,f)}catch(x){const m=x instanceof Err?x.message:'Un problème est arrivé. Réessayez.';if(!(x instanceof Err))console.error(x);er?er.textContent=m:toast(m)}
+  finally{if(b)b.disabled=false}});
+addEventListener('online',actualiser);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualiser()});
+setInterval(()=>{if(!document.hidden)actualiser()},60000);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+self.DEMO?lancerDemo():demarrer();
+</script>
+</body>
+</html>
