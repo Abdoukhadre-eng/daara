@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Daara Serigne Mor Diop Leybar</title>
-<meta name="description" content="Suivi de la mémorisation du Coran, élève par élève.">
+<title>Daara Cheikh Mor Diop – Leybar</title>
+<meta name="description" content="Suivi des élèves du daara, hizb par hizb.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#034d45">
 <link rel="manifest" href="manifest.webmanifest">
@@ -42,14 +42,14 @@ nav .on{color:var(--v);font-weight:700}
 .b.w{width:100%}
 .b.x{border-color:var(--r);color:var(--r)}
 .b:disabled{opacity:.55}
-.li{background:none;border:0;color:var(--v);font-weight:600;text-decoration:underline;padding:10px 0;text-align:left}
+.li{background:none;border:0;color:var(--v);font-weight:600;text-decoration:underline;padding:10px 0;text-align:start}
 .bs{display:flex;gap:10px;flex-wrap:wrap}
 .tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .liste{border-top:1px solid var(--l)}
-.lg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--l);padding:12px 2px}
+.lg{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--l);padding:12px 2px}
 .lg>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .lg b{display:block}
-.dr{text-align:right;flex:none!important;font-variant-numeric:tabular-nums;font-size:14px}
+.dr{text-align:end;flex:none!important;font-variant-numeric:tabular-nums;font-size:14px}
 .av{width:42px;height:42px;flex:none!important;border-radius:21px 21px 8px 8px;background:var(--p);color:var(--v);display:grid;place-items:center;font-weight:700;font-size:15px}
 .bilan{background:var(--p);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .gros{font-size:30px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -93,7 +93,7 @@ dd a{color:var(--v);font-weight:600}
 .acc{min-height:100dvh;background:var(--v);display:grid;place-items:center;padding:24px 16px}
 .acc>div{background:#fff;border-radius:18px;padding:24px 20px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
 .acc img{width:72px;height:72px;border-radius:17px}
-ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:15px}
+ol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:7px;font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));display:grid;place-items:center;pointer-events:none;z-index:20}
 #toast div{background:var(--t);color:#fff;border-radius:10px;padding:12px 16px;max-width:480px}
 dialog{border:0;border-radius:16px;padding:22px 20px;max-width:400px;width:calc(100% - 32px);color:var(--t)}
@@ -137,6 +137,12 @@ nav button:nth-child(1){--n:#04684f;--f:#d6f5e8}nav button:nth-child(2){--n:#0b5
 nav button svg{color:var(--n)}nav .on{color:var(--n)}nav .on svg{background:var(--f)}
 @media print{body{background:#fff}.lg{border:0;border-bottom:1px solid #bbb;border-radius:0}.liste{gap:0}}
 .hin img{width:48px;height:48px;border-radius:12px}.acc img{width:112px;height:112px;border-radius:24px}
+.juz i{height:15px}
+.parts .ch{grid-template-columns:repeat(4,1fr)}.parts span{font-size:14px;padding:6px 2px}
+.acc img.logo{width:min(250px,70vw);height:auto;border-radius:16px;align-self:center}
+input[dir=ltr]{text-align:left}[dir=rtl] input[dir=ltr]{text-align:right}
+[dir=rtl] .per svg{transform:scaleX(-1)}
+[lang=ar] *{letter-spacing:0!important}[lang=ar] h2,[lang=ar] .gros{line-height:1.4}[lang=ar] .hin h1{font-size:18px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -145,61 +151,88 @@ nav button svg{color:var(--n)}nav .on{color:var(--n)}nav .on svg{background:var(
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
-/* Suivi du Daara — conçu et développé par Abdoukhadre Boye */
+/* Daara Cheikh Mor Diop – Leybar — conçu et développé par Abdoukhadre Boye */
 /* Lien du script Google qui garde les données (vide = données sur ce téléphone seulement) */
 const SCRIPT='https://script.google.com/macros/s/AKfycbzUSgA58HOJS-fm-5poGGtkbsOG-ZyA-8itMlZOzIft13aujBVMOf7wgrcG0moFg5eD/exec';
-const NOM='Daara Serigne Mor Diop Leybar';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Langue : arabe par défaut, français au choix ---------- */
+let lang='ar';try{if(localStorage.getItem('daara:daara:lang')==='fr')lang='fr'}catch{}
+const L=(fr,ar)=>lang==='ar'?ar:fr;
+const NOM=()=>L('Daara Cheikh Mor Diop – Leybar','دار شيخ مور جوب / ليبر');
+const loc=()=>L('fr-FR','ar-u-nu-latn');
+function poserLangue(){const h=document.documentElement;h.lang=lang;h.dir=L('ltr','rtl');document.title=NOM()}
+poserLangue();
 
 /* ---------- Dates ---------- */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const deIso=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
 const auj=()=>iso(new Date());
-const dt=s=>deIso(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const dt=s=>deIso(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
 function periode(type,dec){
   const d=new Date();d.setHours(12,0,0,0);
   if(type==='mois'){const a=new Date(d.getFullYear(),d.getMonth()+dec,1),b=new Date(d.getFullYear(),d.getMonth()+dec+1,0);
-    const n=a.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return{a:iso(a),b:iso(b),nom:n[0].toUpperCase()+n.slice(1)}}
+    const n=a.toLocaleDateString(loc(),{month:'long',year:'numeric'});return{a:iso(a),b:iso(b),nom:n[0].toUpperCase()+n.slice(1)}}
   const a=new Date(d);a.setDate(d.getDate()-(d.getDay()+6)%7+7*dec);const b=new Date(a);b.setDate(a.getDate()+6);
-  return{a:iso(a),b:iso(b),nom:'Du '+a.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+dt(iso(b))};
+  return{a:iso(a),b:iso(b),nom:L('Du ','من ')+a.toLocaleDateString(loc(),{day:'numeric',month:'short'})+L(' au ',' إلى ')+dt(iso(b))};
 }
 
-/* ---------- Coran : [nom, arabe, versets Hafs, versets Warsh, lettres] ---------- */
-const SR=[["Al-Fatihah","الفاتحة",7,7,139],["Al-Baqarah","البقرة",286,285,25988],["Al-Imran","آل عمران",200,200,14824],["An-Nisa","النساء",176,175,16143],["Al-Ma'idah","المائدة",120,122,12105],["Al-An'am","الأنعام",165,167,12587],["Al-A'raf","الأعراف",206,206,14280],["Al-Anfal","الأنفال",75,76,5369],["At-Tawbah","التوبة",129,130,10978],["Yunus","يونس",109,109,7536],["Hud","هود",123,121,7743],["Yusuf","يوسف",111,111,7221],["Ar-Ra'd","الرعد",43,44,3508],["Ibrahim","ابراهيم",52,54,3502],["Al-Hijr","الحجر",99,99,2843],["An-Nahl","النحل",128,128,7727],["Al-Isra","الإسراء",111,110,6577],["Al-Kahf","الكهف",110,105,6500],["Maryam","مريم",98,99,3883],["Taha","طه",135,134,5345],["Al-Anbiya","الأنبياء",112,111,5000],["Al-Hajj","الحج",78,76,5259],["Al-Mu'minun","المؤمنون",118,119,4410],["An-Nur","النور",64,62,5680],["Al-Furqan","الفرقان",77,77,3837],["Ash-Shu'ara","الشعراء",227,226,5580],["An-Naml","النمل",93,95,4751],["Al-Qasas","القصص",88,88,5870],["Al-'Ankabut","العنكبوت",69,69,4261],["Ar-Rum","الروم",60,59,3434],["Luqman","لقمان",34,33,2139],["As-Sajdah","السجدة",30,30,1543],["Al-Ahzab","الأحزاب",73,73,5702],["Saba","سبإ",54,54,3554],["Fatir","فاطر",45,46,3196],["Ya-Sin","يس",83,82,3023],["As-Saffat","الصافات",182,182,3836],["Sad","ص",88,86,3028],["Az-Zumar","الزمر",75,72,4796],["Ghafir","غافر",85,84,5047],["Fussilat","فصلت",54,53,3338],["Ash-Shura","الشورى",53,50,3483],["Az-Zukhruf","الزخرف",89,89,3560],["Ad-Dukhan","الدخان",59,56,1460],["Al-Jathiyah","الجاثية",37,36,2055],["Al-Ahqaf","الأحقاف",35,34,2636],["Muhammad","محمد",38,39,2401],["Al-Fath","الفتح",29,29,2482],["Al-Hujurat","الحجرات",18,18,1521],["Qaf","ق",45,45,1491],["Adh-Dhariyat","الذاريات",60,60,1527],["At-Tur","الطور",49,47,1306],["An-Najm","النجم",62,61,1423],["Al-Qamar","القمر",55,55,1463],["Ar-Rahman","الرحمن",78,77,1657],["Al-Waqi'ah","الواقعة",96,99,1720],["Al-Hadid","الحديد",29,28,2508],["Al-Mujadila","المجادلة",22,21,2020],["Al-Hashr","الحشر",24,24,1938],["Al-Mumtahanah","الممتحنة",13,13,1547],["As-Saf","الصف",14,14,954],["Al-Jumu'ah","الجمعة",11,11,761],["Al-Munafiqun","المنافقون",11,11,790],["At-Taghabun","التغابن",18,18,1076],["At-Talaq","الطلاق",12,12,1189],["At-Tahrim","التحريم",12,12,1086],["Al-Mulk","الملك",30,31,1332],["Al-Qalam","القلم",52,52,1265],["Al-Haqqah","الحاقة",52,52,1113],["Al-Ma'arij","المعارج",44,44,955],["Nuh","نوح",28,30,956],["Al-Jinn","الجن",28,28,1097],["Al-Muzzammil","المزمل",20,18,851],["Al-Muddaththir","المدثر",56,55,1026],["Al-Qiyamah","القيامة",40,39,668],["Al-Insan","الانسان",31,31,1080],["Al-Mursalat","المرسلات",50,50,821],["An-Naba","النبإ",40,40,783],["An-Nazi'at","النازعات",46,45,774],["'Abasa","عبس",42,42,547],["At-Takwir","التكوير",29,29,431],["Al-Infitar","الإنفطار",19,19,330],["Al-Mutaffifin","المطففين",36,36,746],["Al-Inshiqaq","الإنشقاق",25,25,442],["Al-Buruj","البروج",22,22,465],["At-Tariq","الطارق",17,17,252],["Al-A'la","الأعلى",19,19,295],["Al-Ghashiyah","الغاشية",26,26,380],["Al-Fajr","الفجر",30,32,577],["Al-Balad","البلد",20,20,339],["Ash-Shams","الشمس",15,15,250],["Al-Layl","الليل",21,21,313],["Ad-Duha","الضحى",11,11,165],["Ash-Sharh","الشرح",8,8,102],["At-Tin","التين",8,8,158],["Al-'Alaq","العلق",19,20,285],["Al-Qadr","القدر",5,5,113],["Al-Bayyinah","البينة",8,8,401],["Az-Zalzalah","الزلزلة",8,9,156],["Al-'Adiyat","العاديات",11,11,164],["Al-Qari'ah","القارعة",11,10,158],["At-Takathur","التكاثر",8,8,123],["Al-'Asr","العصر",3,3,72],["Al-Humazah","الهمزة",9,9,134],["Al-Fil","الفيل",5,5,96],["Quraysh","قريش",4,5,75],["Al-Ma'un","الماعون",7,6,114],["Al-Kawthar","الكوثر",3,3,42],["Al-Kafirun","الكافرون",6,6,96],["An-Nasr","النصر",3,3,80],["Al-Masad","المسد",5,5,81],["Al-Ikhlas","الإخلاص",4,4,47],["Al-Falaq","الفلق",5,5,72],["An-Nas","الناس",6,6,80]];
-const LT=SR.reduce((t,s)=>t+s[4],0);
-const ay=s=>SR[s-1][db.info.riwaya==='hafs'?2:3];
-const nomS=s=>SR[s-1][0];
-const ordre=sens=>sens==='debut'?SR.map((_,i)=>i+1):[1,...Array.from({length:113},(_,i)=>114-i)];
-/* Avancement dans le sens choisi pour l'élève. La part de chaque sourate dépend de sa longueur réelle. */
-function avance(sens,pos){
-  let v=0,l=0,n=0;
-  if(pos)for(const s of ordre(sens)){const t=ay(s);
-    if(s===pos.s){const x=Math.min(pos.v,t);v+=x;l+=SR[s-1][4]*x/t;if(x===t)n++;break}
-    v+=t;l+=SR[s-1][4];n++}
-  return{v,n,p:l/LT,juz:l/LT*30,fini:n===114};
+/* ---------- Coran : 60 hizb, chaque hizb compte 8 parties (thumun) ---------- */
+const ordre=sens=>Array.from({length:60},(_,i)=>sens==='debut'?i+1:60-i);
+function avance(sens,pos){const k=pos?((sens==='debut'?pos.h:61-pos.h)-1)*8+pos.q:0;return{k,n:Math.floor(k/8),p:k/480,fini:k===480}}
+const nb1=x=>x.toLocaleString(loc(),{maximumFractionDigits:1});
+const pc=p=>nb1(p*100)+'%';
+const nbH=k=>{const f=Math.floor(k/8),x=k%8;return f&&x?L(`${f} hizb et ${x}/8`,`${f} حزب و ${x}/8`):f?L(`${f} hizb`,`${f} حزب`):L(`${x}/8 de hizb`,`${x}/8 حزب`)};
+const NOTES={'Très bien':'ممتاز','Bien':'جيد','Passable':'مقبول','À revoir':'يحتاج مراجعة'};
+const noteT=n=>L(n,NOTES[n]||n);
+const CL={q:['Al-Quran','القرآن الكريم'],x:['Xam-Xam','العلوم الإسلامية']};
+const classeT=c=>[...(c||'')].filter(k=>CL[k]).map(k=>L(...CL[k])).join(L(' et ',' و'));
+
+/* ---------- Passage entre l'application et le script ----------
+   Le script garde des champs fixes. Les nouvelles informations y sont rangées ainsi :
+   élève.adresse = §classe|inscription|sortie|adresse ; enseignant.grade = P:parent ; récitation : s = hizb, v = partie, n = h|appréciation */
+function emballer(op){
+  if(op.t!=='set')return op;const o={...op.o};
+  if(op.c==='eleves'&&'classe'in o)o.adresse=`§${o.classe}|${o.inscrit}|${o.sortie}|${o.adresse}`;
+  if(op.c==='personnel'&&'parent'in o)o.grade='P:'+o.parent;
+  if(op.c==='suivis'&&o.h){o.s=o.h;o.v=o.q;o.n='h|'+(o.n||'')}
+  return{...op,o};
 }
-const nb1=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
-const pc=p=>p>0&&p<.001?'moins de 0,1 %':nb1(p*100)+' %';
-const NOTES=['Très bien','Bien','Passable','À revoir'];
-const GRADES=['Serigne Daara','Directeur','Oustaz','Oustaza','Assistant','Assistante'];
+function deballer(d){
+  const sens={};
+  d.eleves.forEach(e=>{sens[e.id]=e.sens;if('classe'in e)return;const m=/^§([qx]*)\|([\d-]*)\|([\d-]*)\|([^]*)$/.exec(e.adresse||'');
+    [e.classe,e.inscrit,e.sortie,e.adresse]=m?m.slice(1):['','','',e.adresse||'']});
+  d.personnel.forEach(p=>{if(!('parent'in p))p.parent=/^P:/.test(p.grade||'')?p.grade.slice(2):'';delete p.grade});
+  d.suivis.forEach(s=>convertir(s,sens[s.e]));
+  return d;
+}
+function convertir(o,sens){
+  if(o.h)return;
+  if(/^h\|/.test(o.n||'')){o.h=Math.min(60,o.s);o.q=Math.min(8,o.v);o.n=o.n.slice(2)}
+  else{ /* anciennes récitations notées par sourate : hizb calculé à peu près */
+    const T=[[7,139],[285,25988],[200,14824],[175,16143],[122,12105],[167,12587],[206,14280],[76,5369],[130,10978],[109,7536],[121,7743],[111,7221],[44,3508],[54,3502],[99,2843],[128,7727],[110,6577],[105,6500],[99,3883],[134,5345],[111,5000],[76,5259],[119,4410],[62,5680],[77,3837],[226,5580],[95,4751],[88,5870],[69,4261],[59,3434],[33,2139],[30,1543],[73,5702],[54,3554],[46,3196],[82,3023],[182,3836],[86,3028],[72,4796],[84,5047],[53,3338],[50,3483],[89,3560],[56,1460],[36,2055],[34,2636],[39,2401],[29,2482],[18,1521],[45,1491],[60,1527],[47,1306],[61,1423],[55,1463],[77,1657],[99,1720],[28,2508],[21,2020],[24,1938],[13,1547],[14,954],[11,761],[11,790],[18,1076],[12,1189],[12,1086],[31,1332],[52,1265],[52,1113],[44,955],[30,956],[28,1097],[18,851],[55,1026],[39,668],[31,1080],[50,821],[40,783],[45,774],[42,547],[29,431],[19,330],[36,746],[25,442],[22,465],[17,252],[19,295],[26,380],[32,577],[20,339],[15,250],[21,313],[11,165],[8,102],[8,158],[20,285],[5,113],[8,401],[9,156],[11,164],[10,158],[8,123],[3,72],[9,134],[5,96],[5,75],[6,114],[3,42],[6,96],[3,80],[5,81],[4,47],[5,72],[6,80]],tot=T.reduce((t,x)=>t+x[1],0);let l=0;
+    for(const s of sens==='debut'?T.map((_,i)=>i+1):[1,...Array.from({length:113},(_,i)=>114-i)]){const[n,w]=T[s-1];if(s===o.s){l+=w*Math.min(1,o.v/n);break}l+=w}
+    const k=Math.max(1,Math.min(480,Math.round(l/tot*480))),i=Math.ceil(k/8);o.h=sens==='debut'?i:61-i;o.q=k-8*(i-1);o.env=1}
+  delete o.s;delete o.v;
+}
 
 /* ---------- État ---------- */
 const vide=()=>({info:{nom:'',riwaya:'warsh',rythme:'semaine'},eleves:[],personnel:[],suivis:[]});
 let db=vide(),base=vide(),file=[],rev='',code='',cle=null,role=null,moi='',demo=false,local=false,cleL=null;
-let vue={p:'accueil'},per={type:null,dec:0,prof:''},rech='',dernierEnvoi=0,etat='';
+let vue={p:'accueil'},per={type:null,dec:0,prof:'',cl:''},rech='',filtre='',dernierEnvoi=0,etat='';
 const chef=()=>role==='direction';
 const E=id=>db.eleves.find(x=>x.id===id),P=id=>db.personnel.find(x=>x.id===id);
 const nom=x=>x?`${x.prenom} ${x.nom}`:'';
 const tri=l=>[...l].sort((a,b)=>nom(a).localeCompare(nom(b),'fr'));
-const nomP=id=>{const x=P(id);return x?(x.grade?x.grade+' ':'')+nom(x):''};
+const nomP=id=>nom(P(id));
+const sorti=e=>!!e.sortie&&e.sortie<=auj();
 let idx=null;
 function suivisDe(id){if(!idx){idx={};for(const s of db.suivis)(idx[s.e]??=[]).push(s);for(const k in idx)idx[k].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1)}return idx[id]||[]}
 const posDe=(id,max)=>{const l=suivisDe(id);for(let i=l.length-1;i>=0;i--)if(!max||l[i].d<=max)return l[i];return null};
 const dansP=(id,pp)=>suivisDe(id).filter(s=>!s.dep&&s.d>=pp.a&&s.d<=pp.b);
-const lieu=p=>p?`${nomS(p.s)}, verset ${Math.min(p.v,ay(p.s))}`:'Pas encore commencé';
+const lieu=p=>p?`${p.env?'≈ ':''}${L('Hizb','الحزب')} ${p.h}${p.q===8?L(' complet',' كاملا'):' – '+p.q+'/8'}`:L('Pas encore commencé','لم يبدأ بعد');
 
 function appliquer(d,op){
   if(op.t==='info'){Object.assign(d.info,op.o);return}
@@ -208,7 +241,7 @@ function appliquer(d,op){
   if(op.c==='eleves')d.suivis=d.suivis.filter(s=>s.e!==op.id);
   if(op.c==='personnel')d.eleves.forEach(e=>{if(e.prof===op.id)e.prof=''});
 }
-function recalcul(){db=structuredClone(base);file.forEach(o=>appliquer(db,structuredClone(o)));idx=null}
+function recalcul(){db=structuredClone(base);file.forEach(o=>appliquer(db,structuredClone(o)));deballer(db);idx=null}
 function faire(...ops){file.push(...ops);recalcul();if(demo||local){base=db;file=[];if(local)garderLocal();return}garderFile();envoyer()}
 
 /* ---------- Chiffrement ---------- */
@@ -226,25 +259,25 @@ const nouvelleCle=()=>crypto.subtle.generateKey({name:'AES-GCM',length:256},fals
 /* ---------- Script Google ---------- */
 class Err extends Error{constructor(m,c){super(m);this.c=c}}
 async function appel(q){
-  let r,j;try{r=await fetch(SCRIPT,{method:'POST',body:JSON.stringify(q),signal:AbortSignal.timeout?.(60000)})}catch{throw new Err('Pas de réponse. Vérifiez votre connexion internet.',0)}
-  try{j=await r.json()}catch{throw new Err('Le serveur ne répond pas bien. Réessayez dans un instant.',1)}
-  if(j.err==='code')throw new Err('Ce code n’est pas bon ou il a été changé. Demandez-le à la direction.',-1);
+  let r,j;try{r=await fetch(SCRIPT,{method:'POST',body:JSON.stringify(q),signal:AbortSignal.timeout?.(60000)})}catch{throw new Err(L('Pas de réponse. Vérifiez votre connexion internet.','لا يوجد رد. تحقق من اتصالك بالإنترنت.'),0)}
+  try{j=await r.json()}catch{throw new Err(L('Le serveur ne répond pas bien. Réessayez dans un instant.','الخادم لا يستجيب جيدا. أعد المحاولة بعد قليل.'),1)}
+  if(j.err==='code')throw new Err(L('Ce code n’est pas bon ou il a été changé. Demandez-le à la direction.','الرمز غير صحيح أو تم تغييره. اطلبه من الإدارة.'),-1);
   if(j.err)throw new Err(j.err,2);return j;
 }
 async function synchro(ops=[]){
-  const c=code,j=await appel({a:'sync',code:c,rev,ops});if(c!==code)return false;
+  const c=code,j=await appel({a:'sync',code:c,rev,ops:ops.map(emballer)});if(c!==code)return false;
   const change=role!==j.role;role=j.role;if(!j.d)return change;
-  base=j.d;rev=j.rev;ls('donnees',await coder(cle,{d:base,rev}));return true;
+  base=deballer(j.d);rev=j.rev;ls('donnees',await coder(cle,{d:base,rev}));return true;
 }
 let occupe=false;
 async function envoyer(){
-  if(occupe||demo||local||!file.length||!cle)return;occupe=true;montrer('Enregistrement…');
+  if(occupe||demo||local||!file.length||!cle)return;occupe=true;montrer(L('Enregistrement…','جار الحفظ…'));
   try{
     while(file.length){const n=Math.min(file.length,300);await synchro(structuredClone(file.slice(0,n)));if(!cle)return;file.splice(0,n);dernierEnvoi=Date.now();recalcul();await garderFile()}
     montrer('');
   }catch(e){
     if(e.c===-1){occupe=false;return sortir(e.message)}
-    montrer(e.c===0?'Hors connexion : saisies gardées ici':'Pas encore envoyé, nouvel essai bientôt');
+    montrer(e.c===0?L('Hors connexion : saisies gardées ici','لا يوجد اتصال: البيانات محفوظة هنا مؤقتا'):L('Pas encore envoyé, nouvel essai bientôt','لم يتم الإرسال بعد، ستعاد المحاولة قريبا'));
   }finally{occupe=false}
 }
 async function actualiser(){
@@ -253,11 +286,11 @@ async function actualiser(){
   if(Date.now()-dernierEnvoi<5000)return;
   occupe=true;
   try{const c=await synchro();if(c&&cle){recalcul();if(!$('form'))dessiner()}montrer('')}
-  catch(e){if(e.c===-1){occupe=false;return sortir(e.message)}if(e.c===0)montrer('Hors connexion')}
+  catch(e){if(e.c===-1){occupe=false;return sortir(e.message)}if(e.c===0)montrer(L('Hors connexion','لا يوجد اتصال'))}
   finally{occupe=false;if(file.length&&!etat)envoyer()}
 }
 function montrer(t){etat=t;const x=$('#etat');if(x)x.textContent=t||sousTitre()}
-const sousTitre=()=>local?'Sur ce téléphone seulement':demo?'Démonstration : noms inventés':chef()?'Direction':'Enseignant';
+const sousTitre=()=>local?L('Sur ce téléphone seulement','على هذا الهاتف فقط'):demo?L('Démonstration : noms inventés','عرض تجريبي: أسماء غير حقيقية'):chef()?L('Direction','الإدارة'):L('Enseignant','معلم');
 
 /* ---------- Mémoire du téléphone (toujours chiffrée) ---------- */
 const PRE='daara:daara:';
@@ -269,14 +302,14 @@ function idb(mode,fn){return new Promise((ok,ko)=>{const o=indexedDB.open(PRE,1)
 async function garderLocal(){
   try{const n=!cleL;if(n)cleL=await nouvelleCle();
     const t=await coder(cleL,base);localStorage.setItem(PRE+'local',t);await idb('readwrite',x=>x.put({cle:cleL,moi},'local'));if(n)navigator.storage?.persist?.()}
-  catch(e){console.error(e);toast('Attention : ce téléphone n’a pas pu enregistrer.')}}
-async function lireLocal(){try{const t=ls('local'),x=t&&await idb('readonly',o=>o.get('local'));if(!x)return null;const d=await decoder(x.cle,t);cleL=x.cle;return{d,moi:x.moi||''}}catch{return null}}
+  catch(e){console.error(e);toast(L('Attention : ce téléphone n’a pas pu enregistrer.','تنبيه: لم يتمكن هذا الهاتف من الحفظ.'))}}
+async function lireLocal(){try{const t=ls('local'),x=t&&await idb('readonly',o=>o.get('local'));if(!x)return null;const d=await decoder(x.cle,t);cleL=x.cle;return{d:deballer(d),moi:x.moi||''}}catch{return null}}
 async function oublierLocal(){ls('local',null);cleL=null;await idb('readwrite',x=>x.delete('local')).catch(()=>{})}
-function entrerLocal(l){local=true;demo=false;role='direction';moi=l?l.moi:'';file=[];base=l?l.d:vide();if(!l)base.info.nom=NOM;recalcul();etat='';entrer()}
+function entrerLocal(l){local=true;demo=false;role='direction';moi=l?l.moi:'';file=[];base=l?l.d:vide();recalcul();etat='';entrer()}
 const garderSession=()=>local?garderLocal():idb('readwrite',s=>s.put({cle,code,role,moi},'session')).catch(()=>{});
 async function sortir(msg){
   if(!demo){await idb('readwrite',s=>s.delete('session')).catch(()=>{});['file','donnees'].forEach(k=>ls(k,null))}
-  const etaitDemo=demo;cle=role=null;code=rev='';etat='';moi='';demo=false;file=[];base=vide();recalcul();vue={p:'accueil'};per={type:null,dec:0,prof:''};
+  const etaitDemo=demo;cle=role=null;code=rev='';etat='';moi='';demo=false;file=[];base=vide();recalcul();vue={p:'accueil'};per={type:null,dec:0,prof:'',cl:''};
   if(etaitDemo)return demarrer();
   ecranCode(msg)}
 
@@ -284,211 +317,222 @@ async function sortir(msg){
 const I={accueil:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',eleves:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M18 14c3 1 4 4 4 7"/>',reciter:'<path d="M12 6c-2-2-5-3-9-3v15c4 0 7 1 9 3 2-2 5-3 9-3V3c-4 0-7 1-9 3zM12 6v15"/>',suivi:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',personnel:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 3-7 8-7s8 3 8 7"/>',reglages:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>',ret:'<path d="M15 5l-7 7 7 7"/>',av:'<path d="M9 5l7 7-7 7"/>'};
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 let tT;function toast(t){$('#toast').innerHTML=`<div>${esc(t)}</div>`;clearTimeout(tT);tT=setTimeout(()=>$('#toast').innerHTML='',3500)}
-function demander(titre,texte,oui){return new Promise(r=>{const d=$('#dlg');d.innerHTML=`<div><h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="bs"><button class="b x" value="1">${esc(oui)}</button><button class="b" value="">Annuler</button></div></div>`;
+function demander(titre,texte,oui){return new Promise(r=>{const d=$('#dlg');d.innerHTML=`<div><h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="bs"><button class="b x" value="1">${esc(oui)}</button><button class="b" value="">${L('Annuler','إلغاء')}</button></div></div>`;
   d.returnValue='';d.onclick=e=>{const b=e.target.closest('button');if(b)d.close(b.value)};d.onclose=()=>r(d.returnValue==='1');d.showModal()})}
-const ini=x=>esc(((x.prenom||' ')[0]+(x.nom||' ')[0]).toUpperCase());
+const ini=x=>esc(((x.prenom||' ')[0]+'\u200c'+(x.nom||' ')[0]).toUpperCase());
 const TE=[['04684f','d6f5e8'],['0b5686','d9f0ff'],['5a38a6','ece4ff'],['7d4c00','ffecb8'],['a3304f','ffe0e8']];
 const teinte=x=>{let h=0;for(const c of x.id)h=(h*31+c.charCodeAt(0))%9973;const t=TE[h%5];return` style="--ca:#${t[0]};--fa:#${t[1]}"`};
 const telNet=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);return n.length===9?'221'+n:n};
-const liensTel=(t,msg='')=>t?`<a href="tel:+${telNet(t)}">${esc(t)}</a> · <a href="https://wa.me/${telNet(t)}${msg?'?text='+encodeURIComponent(msg):''}" target="_blank" rel="noopener">WhatsApp</a>`:'–';
+const liensTel=t=>t?`<a href="tel:+${telNet(t)}"><bdi dir="ltr">${esc(t)}</bdi></a> · <a href="https://wa.me/${telNet(t)}" target="_blank" rel="noopener">${L('WhatsApp','واتساب')}</a>`:'–';
 const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(t)}</option>`;
-const optProf=s=>opt('','— Choisir —',s||'')+tri(db.personnel).map(p=>opt(p.id,nomP(p.id),s)).join('');
-const optSour=(sens,s)=>ordre(sens).map(n=>`<option value="${n}"${n===s?' selected':''}>${n}. ${esc(nomS(n))} — ${SR[n-1][1]}</option>`).join('');
+const optProf=s=>opt('',L('— Choisir —','— اختر —'),s||'')+tri(db.personnel).map(p=>opt(p.id,nomP(p.id),s)).join('');
+const optH=(sens,h)=>ordre(sens).map(n=>`<option value="${n}"${n===h?' selected':''}>${L('Hizb','الحزب')} ${n}</option>`).join('');
+const PARTS=()=>[1,2,3,4,5,6,7,8].map(q=>[q,q===8?L('Complet','كاملا'):q+'/8'+({2:L(' (quart)',' (ربع)'),4:L(' (moitié)',' (نصف)')}[q]||'')]);
 const champ=(l,n,v,a='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${a}></label>`;
-const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av"${teinte(e)}>${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||pc(a.p)}</div></button>`};
+const optCl=s=>opt('',L('Les deux classes','كل الأقسام'),s)+Object.keys(CL).map(k=>opt(k,L(...CL[k]),s)).join('');
+const radios=(n,l,v)=>`<div class="ch">${l.map(([k,t])=>`<label><input type="radio" name="${n}" value="${esc(k)}"${k===v?' checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const ligneE=(e,dr='',act='voirE')=>{const p=posDe(e.id),a=avance(e.sens,p);return`<button class="lg" data-a="${act}" data-id="${e.id}"><div class="av"${teinte(e)}>${ini(e)}</div><div><b>${esc(nom(e))}</b><span class="pt">${esc(lieu(p))}${e.classe?' · '+classeT(e.classe):''}</span><div class="mini"><i style="width:${a.p*100}%"></i></div></div><div class="dr">${dr||(sorti(e)?`<span class="tag">${L('Sorti','متخرج')}</span>`:pc(a.p))}</div></button>`};
+const H2=(f,a)=>`<h2>${L(f,a)}</h2>`;
+const btnF=(f,a)=>`<button class="b f">${L(f,a)}</button>`;
+const annuler=()=>`<button type="button" class="b" data-a="retour">${L('Annuler','إلغاء')}</button>`;
 
 /* ---------- Pages ---------- */
-const bandeau=()=>local&&db.eleves.length?'<div class="info">Ces données sont sur ce téléphone seulement.</div>':'';
+const bandeau=()=>local&&db.eleves.length?`<div class="info">${L('Ces données sont sur ce téléphone seulement.','هذه البيانات على هذا الهاتف فقط.')}</div>`:'';
 const pages={
-accueil(){return bandeau()+pages.accueil2()},
-accueil2(){
-  const t=db.info.rythme,pp=periode(t,0),mes=moi?db.eleves.filter(e=>e.prof===moi):db.eleves;
+accueil(){
+  const t=db.info.rythme,pp=periode(t,0),tous=db.eleves.filter(e=>!sorti(e)),mes=moi?tous.filter(e=>e.prof===moi):tous;
   const act=mes.filter(e=>!avance(e.sens,posDe(e.id)).fini),reste=tri(act.filter(e=>!dansP(e.id,pp).length));
   const fini=db.eleves.filter(e=>avance(e.sens,posDe(e.id)).fini).length;
-  if(!db.eleves.length)return`<h2>Bienvenue</h2>${chef()?`<p>Commencez par ajouter les enseignants, puis les élèves. Chaque élève sera relié à l’enseignant qui le suit.</p><div class="bs"><button class="b f" data-a="formP">Ajouter un enseignant</button><button class="b" data-a="formE">Ajouter un élève</button></div>`:'<p>La direction n’a pas encore ajouté d’élèves.</p>'}`;
-  return`<div class="bilan"><div><div class="gros">${act.length-reste.length} sur ${act.length}</div><p>${moi?'de vos élèves ont récité':'élèves ont récité'} ${t==='mois'?'ce mois-ci':'cette semaine'}</p><p class="pt">${esc(pp.nom)}</p></div>
-  <div class="tri"><div><b>${db.eleves.length}</b><span>élèves</span></div><div><b>${db.personnel.length}</b><span>enseignants</span></div><div><b>${fini}</b><span>${fini>1?'ont':'a'} mémorisé le Coran</span></div></div></div>
-  ${reste.length?`<div><h2>À faire réciter</h2><p class="pt">Touchez un élève pour noter où il s’est arrêté.</p></div><div class="liste">${reste.map(e=>ligneE(e,'<span class="tag o">À noter</span>','reciterE')).join('')}</div>`:act.length?'<p>Tous les élèves ont récité. Machallah !</p>':'<p>Aucun élève à faire réciter.</p>'}`;
+  if(!db.eleves.length)return bandeau()+H2('Bienvenue','مرحبا بكم')+(chef()?`<p>${L('Commencez par ajouter les enseignants, puis les élèves. Chaque élève sera relié à l’enseignant qui le suit.','ابدأ بإضافة المعلمين ثم التلاميذ. كل تلميذ يرتبط بالمعلم الذي يتابعه.')}</p><div class="bs"><button class="b f" data-a="formP">${L('Ajouter un enseignant','إضافة معلم')}</button><button class="b" data-a="formE">${L('Ajouter un élève','إضافة تلميذ')}</button></div>`:`<p>${L('La direction n’a pas encore ajouté d’élèves.','لم تضف الإدارة أي تلميذ بعد.')}</p>`);
+  const n=act.length-reste.length;
+  return bandeau()+`<div class="bilan"><div><div class="gros">${n} ${L('sur','من')} ${act.length}</div><p>${L(moi?'de vos élèves ont récité':'élèves ont récité',moi?'من تلاميذك سمّعوا':'من التلاميذ سمّعوا')} ${t==='mois'?L('ce mois-ci','هذا الشهر'):L('cette semaine','هذا الأسبوع')}</p><p class="pt">${esc(pp.nom)}</p></div>
+  <div class="tri"><div><b>${tous.length}</b><span>${L('élèves','التلاميذ')}</span></div><div><b>${db.personnel.length}</b><span>${L('enseignants','المعلمون')}</span></div><div><b>${fini}</b><span>${L('ont terminé les 60 hizb','أتموا 60 حزبا')}</span></div></div></div>
+  ${reste.length?`<div>${H2('À évaluer','في انتظار التقييم')}<p class="pt">${L('Touchez un élève pour noter son hizb.','اضغط على التلميذ لتسجيل حزبه.')}</p></div><div class="liste">${reste.map(e=>ligneE(e,`<span class="tag o">${L('À noter','لم يسجل')}</span>`,'reciterE')).join('')}</div>`:act.length?`<p>${L('Tous les élèves ont récité. Machallah !','سمّع جميع التلاميذ. ما شاء الله!')}</p>`:`<p>${L('Aucun élève à évaluer.','لا يوجد تلميذ للتقييم.')}</p>`}`;
 },
 eleves(){
-  const q=rech.toLowerCase(),l=tri(db.eleves).filter(e=>(nom(e)+' '+e.parent+' '+nomP(e.prof)).toLowerCase().includes(q));
-  return`<div class="tete"><h2>Élèves (${db.eleves.length})</h2>${chef()?'<button class="b f" data-a="formE">Ajouter</button>':''}</div>
-  <input id="rech" type="search" placeholder="Chercher un élève, un parent…" aria-label="Chercher un élève" value="${esc(rech)}">
-  <div class="liste">${l.map(e=>ligneE(e)).join('')||`<p class="lg">${db.eleves.length?'Aucun élève trouvé.':'Aucun élève pour le moment.'}</p>`}</div>`;
+  const q=rech.toLowerCase(),l=tri(db.eleves).filter(e=>(filtre==='s'?sorti(e):!sorti(e)&&(!filtre||(e.classe||'').includes(filtre)))&&(nom(e)+' '+e.parent+' '+nomP(e.prof)).toLowerCase().includes(q));
+  return`<div class="tete"><h2>${L('Élèves','التلاميذ')} (${db.eleves.filter(e=>!sorti(e)).length})</h2>${chef()?`<button class="b f" data-a="formE">${L('Ajouter','إضافة')}</button>`:''}</div>
+  <div class="deux"><input id="rech" type="search" placeholder="${L('Chercher…','بحث…')}" aria-label="${L('Chercher un élève','بحث عن تلميذ')}" value="${esc(rech)}"><select id="filtre" aria-label="${L('Classe','القسم')}">${optCl(filtre)}${opt('s',L('Élèves sortis','المتخرجون'),filtre)}</select></div>
+  <div class="liste">${l.map(e=>ligneE(e)).join('')||`<p class="lg">${L('Aucun élève.','لا يوجد تلميذ.')}</p>`}</div>`;
 },
 eleve(){
   const e=E(vue.id);if(!e)return pages.eleves();
-  const p=posDe(e.id),a=avance(e.sens,p),l=[...suivisDe(e.id)].reverse(),j=[...Array(30)].map((_,i)=>`<i style="--w:${Math.max(0,Math.min(1,a.juz-i))*100}%"></i>`).join('');
-  const msg=`Assalamou aleykoum. Suivi de ${nom(e)}${db.info.nom?' – '+db.info.nom:''} :\n${p?`Il/elle s’est arrêté(e) à la sourate ${lieu(p)} (${dt(p.d)}).`:'La mémorisation n’a pas encore commencé.'}\nSourates terminées : ${a.n} sur 114.${p&&p.n?`\nAppréciation : ${p.n}.`:''}${P(e.prof)?`\nEnseignant : ${nomP(e.prof)}.`:''}`;
-  return`<button class="li np" data-a="aller" data-p="eleves">← Tous les élèves</button><h2>${esc(nom(e))}</h2>
-  <div class="bilan"><div><p class="pt">S’est arrêté(e) à</p><div class="gros" style="font-size:24px">${esc(a.fini?'Coran mémorisé, Machallah !':lieu(p))}</div>${p?`<p class="pt">${p.dep?'Position de départ, ':''}le ${dt(p.d)}</p>`:''}</div>
-  <div><div class="juz" role="img" aria-label="${nb1(a.juz)} juz sur 30">${j}</div><p class="pt" style="margin-top:7px">Environ ${nb1(a.juz)} juz sur 30 · ${pc(a.p)} du Coran · ${a.n} sourate${a.n>1?'s':''} terminée${a.n>1?'s':''}</p></div>
-  <div class="bs np"><button class="b f" data-a="reciterE" data-id="${e.id}">Noter une récitation</button>${e.tel?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${telNet(e.tel)}?text=${encodeURIComponent(msg)}">Informer le parent</a>`:''}</div></div>
-  <dl><dt>Suivi par</dt><dd>${P(e.prof)?`<b>${esc(nomP(e.prof))}</b>`:'<span class="tag o">Aucun enseignant</span>'}</dd><dt>Parent</dt><dd>${esc(e.parent||'–')}</dd><dt>Téléphone</dt><dd>${liensTel(e.tel)}</dd><dt>Adresse</dt><dd>${esc(e.adresse||'–')}</dd></dl>
-  <h3>Récitations</h3><div class="liste">${l.map(s=>`<div class="lg"><div><b>${esc(lieu(s))}</b><span class="pt">${dt(s.d)}${s.dep?' · Position de départ':''}${s.p&&P(s.p)?' · '+esc(nomP(s.p)):''}</span>${s.o?`<p style="font-size:15px">${esc(s.o)}</p>`:''}</div><div class="dr">${s.n?`<span class="tag${s.n==='À revoir'?' o':''}">${esc(s.n)}</span><br>`:''}<button class="li np" data-a="supS" data-id="${s.id}">Effacer</button></div></div>`).join('')||'<p class="lg">Aucune récitation notée.</p>'}</div>
-  ${chef()?`<div class="bs np"><button class="b" data-a="formE" data-id="${e.id}">Modifier la fiche</button><button class="b x" data-a="supE" data-id="${e.id}">Retirer l’élève</button></div>`:''}`;
+  const p=posDe(e.id),a=avance(e.sens,p),l=[...suivisDe(e.id)].reverse(),j=[...Array(60)].map((_,i)=>`<i style="--w:${Math.max(0,Math.min(1,a.k/8-i))*100}%"></i>`).join('');
+  const pr=P(e.prof),msg=L(`Assalamou aleykoum. Suivi de ${nom(e)} – ${NOM()} :\n${p?`Arrivé(e) à : ${lieu(p)} (${dt(p.d)}).`:'La mémorisation n’a pas encore commencé.'}\nHizb terminés : ${a.n} sur 60.${p&&p.n?`\nAppréciation : ${p.n}.`:''}${pr?`\nEnseignant : ${nom(pr)}.`:''}`,
+    `السلام عليكم ورحمة الله. متابعة ${nom(e)} – ${NOM()}:\n${p?`وصل إلى: ${lieu(p)} (${dt(p.d)}).`:'لم يبدأ الحفظ بعد.'}\nالأحزاب المكتملة: ${a.n} من 60.${p&&p.n?`\nالتقدير: ${noteT(p.n)}.`:''}${pr?`\nالمعلم: ${nom(pr)}.`:''}`);
+  return`<button class="li np" data-a="aller" data-p="eleves">${L('← Tous les élèves','→ جميع التلاميذ')}</button><h2>${esc(nom(e))}</h2>
+  <div class="bilan"><div><p class="pt">${L('Arrivé(e) à','وصل إلى')}</p><div class="gros" style="font-size:24px">${a.fini?L('60 hizb terminés, Machallah !','أتم 60 حزبا، ما شاء الله!'):esc(lieu(p))}</div>${p?`<p class="pt">${p.dep?L('Position de départ, ','نقطة البداية، '):''}${dt(p.d)}</p>`:''}</div>
+  <div><div class="juz" role="img" aria-label="${a.n}/60">${j}</div><p class="pt" style="margin-top:7px">${L(`${a.n} hizb terminé${a.n>1?'s':''} sur 60`,`الأحزاب المكتملة: ${a.n} من 60`)} · ${pc(a.p)}</p></div>
+  <div class="bs np">${a.fini&&!e.sortie&&chef()?`<button class="b f" data-a="formE" data-id="${e.id}">${L('Noter la date de sortie','تسجيل تاريخ التخرج')}</button>`:sorti(e)?'':`<button class="b f" data-a="reciterE" data-id="${e.id}">${L('Noter une évaluation','تسجيل تقييم')}</button>`}${e.tel?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${telNet(e.tel)}?text=${encodeURIComponent(msg)}">${L('Informer le parent','إبلاغ ولي الأمر')}</a>`:''}</div></div>
+  <dl><dt>${L('Classe','القسم')}</dt><dd>${classeT(e.classe)||'–'}</dd><dt>${L('Suivi par','المعلم')}</dt><dd>${pr?`<b>${esc(nom(pr))}</b>`:`<span class="tag o">${L('Aucun enseignant','بدون معلم')}</span>`}</dd><dt>${L('Inscrit le','تاريخ التسجيل')}</dt><dd>${e.inscrit?dt(e.inscrit):'–'}</dd><dt>${L('Sorti le','تاريخ التخرج')}</dt><dd>${e.sortie?dt(e.sortie):'–'}</dd><dt>${L('Parent','ولي الأمر')}</dt><dd>${esc(e.parent||'–')}</dd><dt>${L('Téléphone','الهاتف')}</dt><dd>${liensTel(e.tel)}</dd><dt>${L('Adresse','العنوان')}</dt><dd>${esc(e.adresse||'–')}</dd></dl>
+  <h3>${L('Évaluations','التقييمات')}</h3><div class="liste">${l.map(s=>`<div class="lg"><div><b>${esc(lieu(s))}</b><span class="pt">${dt(s.d)}${s.dep?' · '+L('Position de départ','نقطة البداية'):''}${s.p&&P(s.p)?' · '+esc(nomP(s.p)):''}</span>${s.o?`<p style="font-size:15px">${esc(s.o)}</p>`:''}</div><div class="dr">${s.n?`<span class="tag${s.n==='À revoir'?' o':''}">${esc(noteT(s.n))}</span><br>`:''}<button class="li np" data-a="supS" data-id="${s.id}">${L('Effacer','حذف')}</button></div></div>`).join('')||`<p class="lg">${L('Aucune évaluation.','لا يوجد تقييم.')}</p>`}</div>
+  ${chef()?`<div class="bs np"><button class="b" data-a="formE" data-id="${e.id}">${L('Modifier la fiche','تعديل البيانات')}</button><button class="b x" data-a="supE" data-id="${e.id}">${L('Retirer l’élève','حذف التلميذ')}</button></div>`:''}`;
 },
 formE(){
-  const e=E(vue.id)||{sens:'fin'};
-  return`<h2>${vue.id?'Modifier la fiche':'Nouvel élève'}</h2><form data-f="eleve">
-  <div class="deux">${champ('Prénom','prenom',e.prenom,'required autocomplete="off"')}${champ('Nom','nom',e.nom,'required autocomplete="off"')}</div>
-  ${champ('Nom du parent','parent',e.parent,'autocomplete="off"')}${champ('Téléphone du parent','tel',e.tel,'type="tel" inputmode="tel" autocomplete="off"')}${champ('Adresse','adresse',e.adresse,'autocomplete="off"')}
-  <label>Enseignant qui le suit<select name="prof">${optProf(e.prof)}</select>${db.personnel.length?'':'<small>Ajoutez d’abord les enseignants dans « Personnel ».</small>'}</label>
-  <fieldset><legend>Il mémorise dans quel sens ?</legend><div class="ch"><label><input type="radio" name="sens" value="fin"${e.sens!=='debut'?' checked':''}><span>De An-Nas vers Al-Baqarah</span></label><label><input type="radio" name="sens" value="debut"${e.sens==='debut'?' checked':''}><span>De Al-Baqarah vers An-Nas</span></label></div></fieldset>
-  ${vue.id?'':`<div class="deux sv"><label>Il est déjà à quelle sourate ?<select name="s" data-sour><option value="">Pas encore commencé</option>${optSour('fin')}</select></label><label>Verset<input name="v" type="number" inputmode="numeric" min="1"><small data-max></small></label></div>`}
-  <div class="bs"><button class="b f">Enregistrer</button><button type="button" class="b" data-a="retour">Annuler</button></div></form>`;
+  const e=E(vue.id)||{sens:'fin',classe:'',inscrit:auj()};
+  return`${vue.id?H2('Modifier la fiche','تعديل البيانات'):H2('Inscrire un élève','تسجيل تلميذ')}<form data-f="eleve">
+  <div class="deux">${champ(L('Prénom','الاسم'),'prenom',e.prenom,'required maxlength="100" autocomplete="off"')}${champ(L('Nom','اللقب'),'nom',e.nom,'required maxlength="100" autocomplete="off"')}</div>
+  <fieldset><legend>${L('Classe (une ou les deux)','القسم (واحد أو الاثنان)')}</legend><div class="ch">${Object.keys(CL).map(k=>`<label><input type="checkbox" name="cl_${k}"${(e.classe||'').includes(k)?' checked':''}><span>${L(...CL[k])}</span></label>`).join('')}</div></fieldset>
+  <div class="deux">${champ(L('Date d’inscription','تاريخ التسجيل'),'inscrit',e.inscrit,'type="date" required')}${vue.id?champ(L('Date de sortie','تاريخ التخرج'),'sortie',e.sortie,'type="date"'):''}</div>${vue.id?`<p class="aide">${L('La date de sortie se met quand l’élève a terminé.','يسجل تاريخ التخرج عندما ينهي التلميذ دراسته.')}</p>`:''}
+  ${champ(L('Nom du parent','اسم ولي الأمر'),'parent',e.parent,'maxlength="100" autocomplete="off"')}${champ(L('Téléphone du parent','هاتف ولي الأمر'),'tel',e.tel,'type="tel" dir="ltr" maxlength="30" autocomplete="off"')}${champ(L('Adresse','العنوان'),'adresse',e.adresse,'maxlength="150" autocomplete="off"')}
+  <label>${L('Enseignant qui le suit','المعلم الذي يتابعه')}<select name="prof">${optProf(e.prof)}</select>${db.personnel.length?'':`<small>${L('Ajoutez d’abord les enseignants dans « Personnel ».','أضف المعلمين أولا في صفحة «المعلمون».')}</small>`}</label>
+  <fieldset><legend>${L('Il mémorise dans quel sens ?','اتجاه الحفظ')}</legend>${radios('sens',[['fin',L('Du hizb 60 vers le hizb 1','من الحزب 60 إلى 1')],['debut',L('Du hizb 1 vers le hizb 60','من الحزب 1 إلى 60')]],e.sens)}</fieldset>
+  ${vue.id?'':`<div class="deux"><label>${L('Il est déjà à quel hizb ?','في أي حزب هو الآن؟')}<select name="h"><option value="">${L('Pas commencé','لم يبدأ')}</option>${optH('fin')}</select></label><label>${L('Partie du hizb','الجزء من الحزب')}<select name="q">${PARTS().map(([q,t])=>opt(String(q),t,'8')).join('')}</select></label></div>`}
+  <div class="bs">${btnF('Enregistrer','حفظ')}${annuler()}</div></form>`;
 },
 reciter(){
-  const e=E(vue.id);
-  if(!db.eleves.length)return'<h2>Noter une récitation</h2><p>Il n’y a pas encore d’élève dans la liste.</p>';
-  const mes=moi?tri(db.eleves.filter(x=>x.prof===moi)):[],aut=tri(db.eleves.filter(x=>!moi||x.prof!==moi)),o=l=>l.map(x=>opt(x.id,nom(x),vue.id)).join('');
-  const p=e&&posDe(e.id),s=p?p.s:e?ordre(e.sens)[0]:0;
-  return`<h2>Noter une récitation</h2><form data-f="suivi"><label>Élève<select name="e" data-elv required><option value="">— Choisir l’élève —</option>${mes.length?`<optgroup label="Mes élèves">${o(mes)}</optgroup><optgroup label="Autres élèves">${o(aut)}</optgroup>`:o(aut)}</select></label>
-  ${e?`<p class="pt">La dernière fois : ${esc(lieu(p))}${p?' ('+dt(p.d)+')':''}</p>
-  <div class="deux sv"><label>Arrêté à la sourate<select name="s" data-sour required>${optSour(e.sens,s)}</select></label><label>Verset<input name="v" type="number" inputmode="numeric" min="1" max="${ay(s)}" required><small data-max>sur ${ay(s)}</small></label></div>
-  <button type="button" class="b" data-a="finS">Sourate terminée</button>
-  <fieldset><legend>Appréciation</legend><div class="ch">${NOTES.map((n,i)=>`<label><input type="radio" name="n" value="${n}"${i===1?' checked':''}><span>${n}</span></label>`).join('')}</div></fieldset>
-  <label>Récité devant<select name="p">${optProf(P(moi)?moi:e.prof)}</select></label>
-  <label>Date<input type="date" name="d" value="${auj()}" max="${auj()}" required></label>
-  <label>Observation (facultatif)<textarea name="o" maxlength="300"></textarea></label><button class="b f w">Enregistrer</button>`:''}</form>`;
+  const e=E(vue.id),ti=H2('Évaluer un élève','تقييم تلميذ'),act=db.eleves.filter(x=>!sorti(x)||x.id===vue.id);
+  if(!act.length)return ti+`<p>${L('Il n’y a pas encore d’élève dans la liste.','لا يوجد تلميذ في القائمة بعد.')}</p>`;
+  const mes=moi?tri(act.filter(x=>x.prof===moi)):[],aut=tri(act.filter(x=>!moi||x.prof!==moi)),o=l=>l.map(x=>opt(x.id,nom(x),vue.id)).join('');
+  const p=e&&posDe(e.id);let h=0;if(e){const od=ordre(e.sens);h=!p?od[0]:p.q===8?od[od.indexOf(p.h)+1]||p.h:p.h}
+  return ti+`<form data-f="suivi"><label>${L('Élève','التلميذ')}<select name="e" data-elv required><option value="">${L('— Choisir l’élève —','— اختر التلميذ —')}</option>${mes.length?`<optgroup label="${L('Mes élèves','تلاميذي')}">${o(mes)}</optgroup><optgroup label="${L('Autres élèves','تلاميذ آخرون')}">${o(aut)}</optgroup>`:o(aut)}</select></label>
+  ${e?`<p class="pt">${L('La dernière fois : ','آخر مرة: ')}${esc(lieu(p))}${p?' ('+dt(p.d)+')':''}</p>
+  <label>${L('Hizb','الحزب')}<select name="h" required>${optH(e.sens,h)}</select></label>
+  <fieldset><legend>${L('Combien il a mémorisé dans ce hizb ?','كم حفظ من هذا الحزب؟')}</legend><div class="parts">${radios('q',PARTS()).replaceAll('type="radio"','type="radio" required')}</div></fieldset>
+  <fieldset><legend>${L('Appréciation','التقدير')}</legend>${radios('n',Object.keys(NOTES).map(n=>[n,noteT(n)]),'Bien')}</fieldset>
+  <label>${L('Évalué par','المقيّم')}<select name="p">${optProf(P(moi)?moi:e.prof)}</select></label>
+  <label>${L('Date','التاريخ')}<input type="date" name="d" value="${auj()}" max="${auj()}" required></label>
+  <label>${L('Observation (facultatif)','ملاحظة (اختياري)')}<textarea name="o" maxlength="300"></textarea></label><button class="b f w">${L('Enregistrer','حفظ')}</button>`:''}</form>`;
 },
 suivi(){
   per.type??=db.info.rythme;const pp=periode(per.type,per.dec),l=lignesSuivi(pp),n=l.filter(x=>x.nb).length;
-  return`<p class="imp"><b>${esc(db.info.nom)}</b></p><h2>Suivi de la mémorisation</h2>
-  <div class="seg np"><button data-a="type" data-v="semaine" class="${per.type==='semaine'?'on':''}">Par semaine</button><button data-a="type" data-v="mois" class="${per.type==='mois'?'on':''}">Par mois</button></div>
-  <div class="per"><button class="ic np" data-a="dec" data-v="-1" aria-label="Période précédente">${ico('ret')}</button><b>${esc(pp.nom)}</b><button class="ic np" data-a="dec" data-v="1" aria-label="Période suivante"${per.dec>=0?' disabled style="opacity:.3"':''}>${ico('av')}</button></div>
-  <label class="np">Enseignant<select id="fprof">${opt('','Tous les enseignants',per.prof)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),per.prof)).join('')}</select></label>
-  <p><b>${n} élève${n>1?'s':''} sur ${l.length}</b> ${n>1?'ont':'a'} récité.</p>
-  <div class="liste">${l.map(x=>`<button class="lg" data-a="voirE" data-id="${x.e.id}"><div><b>${esc(nom(x.e))}</b><span class="pt">${x.nb?`${esc(lieu(x.av))} → <strong>${esc(lieu(x.ap))}</strong>`:esc(lieu(x.ap))}<br>${esc(nomP(x.e.prof)||'Aucun enseignant')}</span></div><div class="dr">${x.nb?`<span class="tag${x.dv>0?'':' o'}">${x.dv>0?'+'+x.dv+' versets':x.dv<0?'Révision':'Même place'}</span><br><span class="pt">${esc(x.note||'')}</span>`:x.fini?'<span class="tag">Terminé</span>':'<span class="tag o">Pas récité</span>'}</div></button>`).join('')||'<p class="lg">Aucun élève.</p>'}</div>
-  <div class="bs np"><button class="b" data-a="imprimer">Imprimer</button><button class="b" data-a="excel">Fichier Excel (CSV)</button></div>`;
+  return`<p class="imp"><b>${esc(NOM())}</b></p>${H2('Évaluation par hizb','التقييم بالأحزاب')}
+  <div class="seg np"><button data-a="type" data-v="semaine" class="${per.type==='semaine'?'on':''}">${L('Par semaine','أسبوعي')}</button><button data-a="type" data-v="mois" class="${per.type==='mois'?'on':''}">${L('Par mois','شهري')}</button></div>
+  <div class="per"><button class="ic np" data-a="dec" data-v="-1" aria-label="${L('Période précédente','الفترة السابقة')}">${ico('ret')}</button><b>${esc(pp.nom)}</b><button class="ic np" data-a="dec" data-v="1" aria-label="${L('Période suivante','الفترة التالية')}"${per.dec>=0?' disabled style="opacity:.3"':''}>${ico('av')}</button></div>
+  <div class="deux np"><label>${L('Classe','القسم')}<select id="fcl">${optCl(per.cl)}</select></label><label>${L('Enseignant','المعلم')}<select id="fprof">${opt('',L('Tous','الكل'),per.prof)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),per.prof)).join('')}</select></label></div>
+  <p><b>${L(`${n} élève${n>1?'s':''} sur ${l.length} évalué${n>1?'s':''}`,`تم تقييم ${n} من ${l.length}`)}</b></p>
+  <div class="liste">${l.map(x=>`<button class="lg" data-a="voirE" data-id="${x.e.id}"><div><b>${esc(nom(x.e))}</b><span class="pt">${x.nb?`${esc(lieu(x.av))} ${L('→','←')} <strong>${esc(lieu(x.ap))}</strong>`:esc(lieu(x.ap))}<br>${esc(nomP(x.e.prof)||L('Aucun enseignant','بدون معلم'))}</span></div><div class="dr">${x.nb?`<span class="tag${x.dk>0?'':' o'}">${x.dk>0?'+ '+nbH(x.dk):x.dk<0?L('Révision','مراجعة'):L('Même place','نفس الموضع')}</span><br><span class="pt">${esc(noteT(x.note||''))}</span>`:x.fini?`<span class="tag">${L('Terminé','أتم الحفظ')}</span>`:`<span class="tag o">${L('Pas évalué','لم يقيّم')}</span>`}</div></button>`).join('')||`<p class="lg">${L('Aucun élève.','لا يوجد تلميذ.')}</p>`}</div>
+  <div class="bs np"><button class="b" data-a="imprimer">${L('Imprimer','طباعة')}</button><button class="b" data-a="excel">${L('Fichier Excel (CSV)','ملف إكسل (CSV)')}</button></div>`;
 },
 personnel(){
-  return`<div class="tete"><h2>Personnel (${db.personnel.length})</h2>${chef()?'<button class="b f" data-a="formP">Ajouter</button>':''}</div>
-  <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av"${teinte(p)}>${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt">${esc(p.grade||'Grade non précisé')}</span></div><div class="dr">${n} élève${n>1?'s':''}</div></button>`}).join('')||'<p class="lg">Aucun enseignant pour le moment.</p>'}</div>`;
+  return`<div class="tete"><h2>${L('Personnel','المعلمون')} (${db.personnel.length})</h2>${chef()?`<button class="b f" data-a="formP">${L('Ajouter','إضافة')}</button>`:''}</div>
+  <div class="liste">${tri(db.personnel).map(p=>{const n=db.eleves.filter(e=>e.prof===p.id&&!sorti(e)).length;return`<button class="lg" data-a="voirP" data-id="${p.id}"><div class="av"${teinte(p)}>${ini(p)}</div><div><b>${esc(nom(p))}</b><span class="pt"><bdi dir="ltr">${esc(p.tel||'')}</bdi></span></div><div class="dr">${L(`${n} élève${n>1?'s':''}`,`التلاميذ: ${n}`)}</div></button>`}).join('')||`<p class="lg">${L('Aucun enseignant pour le moment.','لا يوجد معلم بعد.')}</p>`}</div>`;
 },
 prof(){
-  const p=P(vue.id);if(!p)return pages.personnel();const l=tri(db.eleves.filter(e=>e.prof===p.id));
-  return`<button class="li np" data-a="aller" data-p="personnel">← Tout le personnel</button><h2>${esc(nom(p))}</h2><dl><dt>Grade</dt><dd>${esc(p.grade||'–')}</dd><dt>Téléphone</dt><dd>${liensTel(p.tel)}</dd><dt>Adresse</dt><dd>${esc(p.adresse||'–')}</dd></dl>
-  <h3>Élèves qu’il suit (${l.length})</h3><div class="liste">${l.map(e=>ligneE(e)).join('')||'<p class="lg">Aucun élève.</p>'}</div>
-  ${chef()?`<div class="bs"><button class="b" data-a="formP" data-id="${p.id}">Modifier la fiche</button><button class="b x" data-a="supP" data-id="${p.id}">Retirer</button></div>`:''}`;
+  const p=P(vue.id);if(!p)return pages.personnel();const l=tri(db.eleves.filter(e=>e.prof===p.id&&!sorti(e)));
+  return`<button class="li np" data-a="aller" data-p="personnel">${L('← Tout le personnel','→ جميع المعلمين')}</button><h2>${esc(nom(p))}</h2><dl><dt>${L('Parent','ولي الأمر')}</dt><dd>${esc(p.parent||'–')}</dd><dt>${L('Téléphone','الهاتف')}</dt><dd>${liensTel(p.tel)}</dd><dt>${L('Adresse','العنوان')}</dt><dd>${esc(p.adresse||'–')}</dd></dl>
+  <h3>${L('Élèves qu’il suit','التلاميذ الذين يتابعهم')} (${l.length})</h3><div class="liste">${l.map(e=>ligneE(e)).join('')||`<p class="lg">${L('Aucun élève.','لا يوجد تلميذ.')}</p>`}</div>
+  ${chef()?`<div class="bs"><button class="b" data-a="formP" data-id="${p.id}">${L('Modifier la fiche','تعديل البيانات')}</button><button class="b x" data-a="supP" data-id="${p.id}">${L('Retirer','حذف')}</button></div>`:''}`;
 },
 formP(){
   const p=P(vue.id)||{};
-  return`<h2>${vue.id?'Modifier la fiche':'Nouvel enseignant'}</h2><form data-f="prof"><div class="deux">${champ('Prénom','prenom',p.prenom,'required autocomplete="off"')}${champ('Nom','nom',p.nom,'required autocomplete="off"')}</div>
-  ${champ('Grade','grade',p.grade,'list="gr" autocomplete="off" placeholder="Oustaz, Serigne Daara…"')}<datalist id="gr">${GRADES.map(g=>`<option value="${g}">`).join('')}</datalist>
-  ${champ('Téléphone','tel',p.tel,'type="tel" inputmode="tel" autocomplete="off"')}${champ('Adresse','adresse',p.adresse,'autocomplete="off"')}
-  <div class="bs"><button class="b f">Enregistrer</button><button type="button" class="b" data-a="retour">Annuler</button></div></form>`;
+  return`${vue.id?H2('Modifier la fiche','تعديل البيانات'):H2('Nouvel enseignant','معلم جديد')}<form data-f="prof"><div class="deux">${champ(L('Prénom','الاسم'),'prenom',p.prenom,'required maxlength="100" autocomplete="off"')}${champ(L('Nom','اللقب'),'nom',p.nom,'required maxlength="100" autocomplete="off"')}</div>
+  ${champ(L('Nom du parent','اسم ولي الأمر'),'parent',p.parent,'maxlength="100" autocomplete="off"')}
+  ${champ(L('Téléphone','الهاتف'),'tel',p.tel,'type="tel" dir="ltr" maxlength="30" autocomplete="off"')}${champ(L('Adresse','العنوان'),'adresse',p.adresse,'maxlength="150" autocomplete="off"')}
+  <div class="bs">${btnF('Enregistrer','حفظ')}${annuler()}</div></form>`;
 },
 reglages(){
   const i=db.info;
-  return`<h2>Réglages</h2>
-  <label>Qui utilise ce téléphone ?<select id="moi">${opt('','Non précisé',moi)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),moi)).join('')}</select><small>L’accueil montre alors seulement les élèves de cet enseignant.</small></label>
-  ${chef()?`<form data-f="info">${champ('Nom du daara','nom',i.nom,'required')}
-  <fieldset><legend>On suit les élèves</legend><div class="ch"><label><input type="radio" name="rythme" value="semaine"${i.rythme!=='mois'?' checked':''}><span>Chaque semaine</span></label><label><input type="radio" name="rythme" value="mois"${i.rythme==='mois'?' checked':''}><span>Chaque mois</span></label></div></fieldset>
-  <fieldset><legend>Lecture du Coran (numéros des versets)</legend><div class="ch"><label><input type="radio" name="riwaya" value="warsh"${i.riwaya!=='hafs'?' checked':''}><span>Warsh</span></label><label><input type="radio" name="riwaya" value="hafs"${i.riwaya==='hafs'?' checked':''}><span>Hafs</span></label></div></fieldset><button class="b f">Enregistrer</button></form>
-  ${local||demo?'':`<h3>Accès des enseignants</h3><div class="bs"><button class="b f" data-a="lien">Envoyer le lien aux enseignants</button></div><p class="aide">Si quelqu’un quitte le daara, créez de nouveaux codes. Les anciens codes et liens ne marcheront plus.</p><div class="bs"><button class="b" data-a="codes">Créer de nouveaux codes</button></div>`}`:''}
-  ${local?'':`<div class="bs"><button class="b" data-a="sortir">${demo?'Quitter la démonstration':'Se déconnecter'}</button></div>`}
-  <p class="sig">Conçu et développé par Abdoukhadre Boye</p>`;
+  return H2('Réglages','الإعدادات')+`
+  <fieldset><legend>${L('Langue','اللغة')}</legend><div class="seg"><button data-a="langue" data-v="ar" class="${lang==='ar'?'on':''}">العربية</button><button data-a="langue" data-v="fr" class="${lang==='fr'?'on':''}">Français</button></div></fieldset>
+  <label>${L('Qui utilise ce téléphone ?','من يستعمل هذا الهاتف؟')}<select id="moi">${opt('',L('Non précisé','غير محدد'),moi)}${tri(db.personnel).map(p=>opt(p.id,nomP(p.id),moi)).join('')}</select><small>${L('L’accueil montre alors seulement les élèves de cet enseignant.','تظهر في الصفحة الرئيسية تلاميذ هذا المعلم فقط.')}</small></label>
+  ${chef()?`<form data-f="info"><fieldset><legend>${L('On évalue les élèves','يقيّم التلاميذ')}</legend>${radios('rythme',[['semaine',L('Chaque semaine','كل أسبوع')],['mois',L('Chaque mois','كل شهر')]],i.rythme)}</fieldset><div class="bs">${btnF('Enregistrer','حفظ')}</div></form>
+  ${local||demo?'':`<h3>${L('Accès des enseignants','دخول المعلمين')}</h3><div class="bs"><button class="b f" data-a="lien">${L('Envoyer le lien aux enseignants','إرسال الرابط إلى المعلمين')}</button></div><p class="aide">${L('Si quelqu’un quitte le daara, créez de nouveaux codes. Les anciens codes et liens ne marcheront plus.','إذا غادر أحد الدارة، أنشئ رموزا جديدة. لن تعمل الرموز والروابط القديمة.')}</p><div class="bs"><button class="b" data-a="codes">${L('Créer de nouveaux codes','إنشاء رموز جديدة')}</button></div>`}`:''}
+  ${local?'':`<div class="bs"><button class="b" data-a="sortir">${demo?L('Quitter la démonstration','إنهاء العرض التجريبي'):L('Se déconnecter','تسجيل الخروج')}</button></div>`}
+  <p class="sig">${L('Conçu et développé par Abdoukhadre Boye','تصميم وتطوير <bdi>Abdoukhadre Boye</bdi>')}</p>`;
 }};
 function lignesSuivi(pp){
   const veille=iso(new Date(deIso(pp.a).getTime()-432e5));
-  return tri(db.eleves).filter(e=>!per.prof||e.prof===per.prof).map(e=>{
+  return tri(db.eleves).filter(e=>(!per.prof||e.prof===per.prof)&&(!per.cl||(e.classe||'').includes(per.cl))&&(!e.inscrit||e.inscrit<=pp.b||dansP(e.id,pp).length)&&(!e.sortie||e.sortie>=pp.a)).map(e=>{
     const f=dansP(e.id,pp),dep=suivisDe(e.id).filter(s=>s.dep&&s.d<=pp.b).pop(),av=posDe(e.id,veille)||dep||null,ap=posDe(e.id,pp.b);
-    const A=avance(e.sens,av),B=avance(e.sens,ap);return{e,nb:f.length,av,ap,dv:B.v-A.v,note:f.length?f.at(-1).n:'',fini:B.fini}});
+    const A=avance(e.sens,av),B=avance(e.sens,ap);return{e,nb:f.length,av,ap,dk:B.k-A.k,note:f.length?f.at(-1).n:'',fini:B.fini}});
 }
 const PG={eleve:'eleves',formE:'eleves',prof:'personnel',formP:'personnel'};
 function dessiner(){
   if(!role)return;const y=PG[vue.p]||vue.p;
-  $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(db.info.nom||NOM)}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="Réglages">${ico('reglages')}</button></div></header>
-  <main>${pages[vue.p]()}</main><nav aria-label="Menu"><div>${[['accueil','Accueil'],['eleves','Élèves'],['reciter','Réciter'],['suivi','Suivi'],['personnel','Personnel']].map(([p,t])=>`<button data-a="aller" data-p="${p}" class="${y===p?'on':''}"${y===p?' aria-current="page"':''}>${ico(p)}${t}</button>`).join('')}</div></nav>`;
+  $('#app').innerHTML=`<header><div class="hin"><img src="icon-192.png" alt=""><div><h1>${esc(NOM())}</h1><div class="et" id="etat">${esc(etat||sousTitre())}</div></div><button class="ic" data-a="aller" data-p="reglages" aria-label="${L('Réglages','الإعدادات')}">${ico('reglages')}</button></div></header>
+  <main>${pages[vue.p]()}</main><nav aria-label="Menu"><div>${[['accueil',L('Accueil','الرئيسية')],['eleves',L('Élèves','التلاميذ')],['reciter',L('Évaluer','تقييم')],['suivi',L('Suivi','المتابعة')],['personnel',L('Personnel','المعلمون')]].map(([p,t])=>`<button data-a="aller" data-p="${p}" class="${y===p?'on':''}"${y===p?' aria-current="page"':''}>${ico(p)}${t}</button>`).join('')}</div></nav>`;
 }
 function aller(p,id,rempl){
   if(vue.p===p&&vue.id===id&&!rempl){dessiner();return}
   vue={p,id};try{history[rempl?'replaceState':'pushState'](vue,'')}catch{}dessiner();scrollTo(0,0)}
-addEventListener('popstate',e=>{if(!role)return;vue=e.state&&e.state.p?e.state:{p:'accueil'};dessiner();scrollTo(0,0)});
+addEventListener('popstate',e=>{if(!role)return;vue=e.state&&pages[e.state.p]?e.state:{p:'accueil'};dessiner();scrollTo(0,0)});
 
 /* ---------- Écrans d'entrée ---------- */
 const carte=h=>$('#app').innerHTML=`<div class="acc"><div>${h}</div></div>`;
-const btnDemo='<button class="li" data-a="demo" style="text-align:center">Voir une démonstration</button>';
-function ecranCode(msg){carte(`<img src="icon-192.png" alt=""><h2>${NOM}</h2>${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>Code d’accès<input name="c" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>Demandez-le à la direction du daara.</small></label><p class="err" role="alert"></p><button class="b f w">Entrer</button></form>${btnDemo}`)}
 const lienCode=c=>location.origin+location.pathname+'#entrer='+c;
 const effacerLien=()=>{try{history.replaceState(null,'',location.pathname)}catch{}};
 addEventListener('hashchange',()=>{if(!role&&location.hash.length>1)demarrer()});
-function ecranCodes(c){carte(`<h2>Vos codes d’accès</h2><p class="info">Gardez le code de la direction pour vous. Envoyez aux enseignants seulement leur lien.</p><div><h3>Direction</h3><p class="aide">Peut tout ajouter et modifier.</p><p class="code">${c.direction}</p></div><div><h3>Enseignants</h3><p class="aide">Pour noter les récitations.</p><p class="code">${c.enseignant}</p></div><a class="b f" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Assalamou aleykoum. Voici l’application du '+(db.info.nom||NOM)+' pour les enseignants. Touchez le lien, vous entrez directement :\n'+lienCode(c.enseignant)+'\nNe partagez ce lien avec personne d’autre.')}">Envoyer le lien aux enseignants (WhatsApp)</a><button class="b" data-a="copier" data-v="Code direction : ${c.direction}\nLien direction : ${lienCode(c.direction)}\nCode enseignants : ${c.enseignant}\nLien enseignants : ${lienCode(c.enseignant)}">Copier les codes et les liens</button><button class="b f" data-a="entrer">Continuer</button>`)}
+let msgCode='';
+function ecranCode(msg=''){msgCode=msg;carte(`<img class="logo" src="logo.jpg" alt="${esc(NOM())}">${msg?`<p class="info">${esc(msg)}</p>`:''}<form data-f="code"><label>${L('Code d’accès','رمز الدخول')}<input name="c" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="xxxx-xxxx-xxxx"><small>${L('Demandez-le à la direction du daara.','اطلبه من إدارة الدارة.')}</small></label><p class="err" role="alert"></p><button class="b f w">${L('Entrer','دخول')}</button></form><div class="bs" style="justify-content:space-between"><button class="li" data-a="demo">${L('Voir une démonstration','عرض تجريبي')}</button><button class="li" data-a="langue" data-v="${L('ar','fr')}">${L('العربية','Français')}</button></div>`)}
+function ecranCodes(c){
+  const m=L(`Assalamou aleykoum. Voici l’application du ${NOM()} pour les enseignants. Touchez le lien, vous entrez directement :\n${lienCode(c.enseignant)}\nNe partagez ce lien avec personne d’autre.`,`السلام عليكم ورحمة الله. هذا تطبيق ${NOM()} للمعلمين. اضغط على الرابط للدخول مباشرة:\n${lienCode(c.enseignant)}\nلا تشارك هذا الرابط مع أي شخص آخر.`);
+  carte(`${H2('Vos codes d’accès','رموز الدخول')}<p class="info">${L('Gardez le code de la direction pour vous. Envoyez aux enseignants seulement leur lien.','احتفظ برمز الإدارة لنفسك. أرسل إلى المعلمين رابطهم فقط.')}</p><div><h3>${L('Direction','الإدارة')}</h3><p class="aide">${L('Peut tout ajouter et modifier.','يمكنها إضافة وتعديل كل شيء.')}</p><p class="code" dir="ltr">${esc(c.direction)}</p></div><div><h3>${L('Enseignants','المعلمون')}</h3><p class="aide">${L('Pour noter les évaluations.','لتسجيل التقييمات.')}</p><p class="code" dir="ltr">${esc(c.enseignant)}</p></div><a class="b f" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">${L('Envoyer le lien aux enseignants (WhatsApp)','إرسال الرابط إلى المعلمين (واتساب)')}</a><button class="b" data-a="copier" data-v="${esc(`Direction : ${c.direction}\n${lienCode(c.direction)}\nEnseignants : ${c.enseignant}\n${lienCode(c.enseignant)}`)}">${L('Copier les codes et les liens','نسخ الرموز والروابط')}</button><button class="b f" data-a="entrer">${L('Continuer','متابعة')}</button>`)}
 async function demarrer(){
-  carte('<p>Ouverture…</p>');
+  carte(`<p>${L('Ouverture…','جار الفتح…')}</p>`);
   const s=await idb('readonly',x=>x.get('session')).catch(()=>null);
   if(SCRIPT&&s&&s.code&&s.cle&&ls('donnees')){
-    try{cle=s.cle;code=s.code;role=s.role;moi=s.moi||'';({d:base,rev}=await decoder(cle,ls('donnees')));
+    try{cle=s.cle;code=s.code;role=s.role;moi=s.moi||'';({d:base,rev}=await decoder(cle,ls('donnees')));base=deballer(base);
       const f=ls('file');if(f)file=await decoder(cle,f);recalcul();entrer();actualiser();return}
     catch{cle=role=null;code=rev='';file=[]}}
   const l=await lireLocal();
   if(!SCRIPT)return entrerLocal(l);
-  ecranCode(l&&l.d.eleves.length+l.d.personnel.length?'L’application est maintenant en ligne. Entrez le code : on vous proposera d’ajouter ce qui est déjà sur ce téléphone.':'');
+  ecranCode(l&&l.d.eleves.length+l.d.personnel.length?L('L’application est maintenant en ligne. Entrez le code : on vous proposera d’ajouter ce qui est déjà sur ce téléphone.','التطبيق متصل الآن. أدخل الرمز، وسنقترح عليك إضافة ما هو محفوظ على هذا الهاتف.'):'');
   if(location.hash.startsWith('#entrer=')){const c=location.hash.slice(8);effacerLien();const f=$('form');f.c.value=c;f.requestSubmit()}
 }
 function entrer(){vue={p:'accueil'};try{history.replaceState(vue,'',location.pathname)}catch{}dessiner();scrollTo(0,0)}
 
 /* ---------- Démonstration ---------- */
 function lancerDemo(){
-  demo=true;role='direction';moi='';file=[];const d=vide();d.info.nom='Daara (exemple)';
-  d.personnel=[['Modou','Exemple','Serigne Daara'],['Awa','Modèle','Oustaza'],['Ibrahima','Essai','Oustaz']].map((x,i)=>({id:'p'+i,prenom:x[0],nom:x[1],grade:x[2],tel:'77 000 00 0'+i,adresse:'Dakar'}));
-  [['Fatou','Diop',36,40],['Cheikh','Ndiaye',78,40],['Mariama','Fall',93,6],['Ousmane','Sarr',2,140],['Aminata','Ba',67,31],['Moussa','Sow',112,4],['Khady','Gueye',87,10],['Abdou','Seck',2,285]].forEach((x,i)=>{
-    const e={id:'e'+i,prenom:x[0],nom:x[1],parent:'Parent de '+x[0],tel:'77 000 00 1'+i,adresse:'Dakar',prof:'p'+i%3,sens:'fin'};d.eleves.push(e);
-    const o=ordre('fin'),k=o.indexOf(x[2]);
+  demo=true;local=false;role='direction';moi='';file=[];const d=vide();
+  d.personnel=[['Modou','Exemple','مودو','مثال'],['Awa','Modèle','أوا','نموذج'],['Ibrahima','Essai','إبراهيم','تجربة']].map((x,i)=>({id:'p'+i,prenom:L(x[0],x[2]),nom:L(x[1],x[3]),parent:L('Parent ','ولي ')+(i+1),tel:'77 000 00 0'+i,adresse:L('Saint-Louis','سان لويس')}));
+  [['Fatou','فاطمة',45,4],['Cheikh','شيخ',59,2],['Mariama','مريم',60,3],['Ousmane','عثمان',4,6],['Aminata','أمينة',57,8],['Moussa','موسى',58,1],['Khady','خديجة',52,5],['Abdou','عبده',1,8]].forEach((x,i)=>{
+    const e={id:'e'+i,prenom:L(x[0],x[1]),nom:L('Exemple','مثال'),parent:L('Parent de ','ولي أمر ')+L(x[0],x[1]),tel:'77 000 00 1'+i,adresse:L('Leybar','ليبر'),prof:'p'+i%3,sens:'fin',classe:['q','x','qx'][i%3],inscrit:'2024-10-0'+(i+1),sortie:''};d.eleves.push(e);
+    const K=(60-x[2])*8+x[3];
     [4,3,2,1,0].forEach(w=>{const j=new Date();j.setDate(j.getDate()-7*w);if(w===0&&(i%3===1||i===7))return;
-      const s=w?o[Math.max(0,k-w)]:x[2];d.suivis.push({id:'s'+i+(9-w),e:e.id,d:iso(j),s,v:w?SR[s-1][3]:x[3],n:NOTES[(i+w)%4],p:e.prof,o:'',...(w===4?{dep:1,n:'',p:''}:{})})})});
-  base=d;recalcul();entrer();
+      const k=Math.max(1,K-w*3),n=Math.ceil(k/8);d.suivis.push({id:'s'+i+(9-w),e:e.id,d:iso(j),h:61-n,q:k-8*(n-1),n:Object.keys(NOTES)[(i+w)%4],p:e.prof,o:'',...(w===4?{dep:1,n:'',p:''}:{})})})});
+  base=d;recalcul();etat='';entrer();
 }
 
 /* ---------- Actions ---------- */
-function majVerset(f){const s=+f.s.value,m=$('[data-max]',f);f.v.value='';if(s){f.v.max=ay(s);m.textContent='sur '+ay(s);f.v.required=true}else{f.v.removeAttribute('max');m.textContent='';f.v.required=false}}
 const A={
   aller:b=>aller(b.dataset.p),voirE:b=>aller('eleve',b.dataset.id),voirP:b=>aller('prof',b.dataset.id),formE:b=>aller('formE',b.dataset.id),formP:b=>aller('formP',b.dataset.id),reciterE:b=>aller('reciter',b.dataset.id),
   retour(){const f=vue.p==='formE'?['eleve','eleves']:['prof','personnel'];vue.id?aller(f[0],vue.id,true):aller(f[1],undefined,true)},
-  finS(b){const f=b.closest('form');f.v.value=ay(+f.s.value);toast('Verset '+f.v.value+' : sourate terminée')},
-  async supE(b){const e=E(b.dataset.id);if(await demander('Retirer '+nom(e)+' ?','Sa fiche et toutes ses récitations seront effacées.','Retirer')){faire({t:'del',c:'eleves',id:e.id});aller('eleves',undefined,true);toast('Élève retiré')}},
-  async supP(b){const p=P(b.dataset.id);if(await demander('Retirer '+nom(p)+' ?','Ses élèves restent, mais sans enseignant.','Retirer')){if(moi===p.id){moi='';if(!demo)garderSession()}faire({t:'del',c:'personnel',id:p.id});aller('personnel',undefined,true);toast('Enseignant retiré')}},
-  async supS(b){if(await demander('Effacer cette récitation ?','La position de l’élève sera celle d’avant.','Effacer')){faire({t:'del',c:'suivis',id:b.dataset.id});dessiner()}},
+  langue(b){lang=b.dataset.v;ls('lang',lang);poserLangue();etat='';if(demo)return lancerDemo();role?dessiner():ecranCode(msgCode)},
+  async supE(b){const e=E(b.dataset.id);if(await demander(L('Retirer ','حذف ')+nom(e)+L(' ?','؟'),L('Sa fiche et toutes ses évaluations seront effacées. S’il a terminé, mettez plutôt une date de sortie.','ستحذف بياناته وجميع تقييماته. إذا أنهى دراسته، فالأفضل تسجيل تاريخ التخرج.'),L('Retirer','حذف'))){faire({t:'del',c:'eleves',id:e.id});aller('eleves',undefined,true);toast(L('Élève retiré','تم حذف التلميذ'))}},
+  async supP(b){const p=P(b.dataset.id);if(await demander(L('Retirer ','حذف ')+nom(p)+L(' ?','؟'),L('Ses élèves restent, mais sans enseignant.','يبقى تلاميذه ولكن بدون معلم.'),L('Retirer','حذف'))){if(moi===p.id){moi='';if(!demo)garderSession()}faire({t:'del',c:'personnel',id:p.id});aller('personnel',undefined,true);toast(L('Enseignant retiré','تم حذف المعلم'))}},
+  async supS(b){if(await demander(L('Effacer cette évaluation ?','حذف هذا التقييم؟'),L('La position de l’élève sera celle d’avant.','سيعود التلميذ إلى موضعه السابق.'),L('Effacer','حذف'))){faire({t:'del',c:'suivis',id:b.dataset.id});dessiner()}},
   type(b){per.type=b.dataset.v;per.dec=0;dessiner()},dec(b){per.dec=Math.min(0,per.dec+ +b.dataset.v);dessiner()},
   imprimer:()=>print(),
   excel(){const pp=periode(per.type,per.dec),q=x=>'"'+String(x??'').replace(/^(?=[=+\-@\t])/,"'").replace(/"/g,'""')+'"';
-    const r=[['Prénom','Nom','Parent','Téléphone','Adresse','Enseignant','Avant','Arrêté à','Versets en plus','Appréciation','Récitations','Sourates terminées','% du Coran'],...lignesSuivi(pp).map(x=>{const a=avance(x.e.sens,x.ap);return[x.e.prenom,x.e.nom,x.e.parent,x.e.tel,x.e.adresse,nomP(x.e.prof),lieu(x.av),lieu(x.ap),Math.max(0,x.dv),x.note,x.nb,a.n,nb1(a.p*100)]})];
+    const r=[L('Prénom|Nom|Classe|Date d’inscription|Date de sortie|Parent|Téléphone|Adresse|Enseignant|Avant|Arrivé à|Progression|Appréciation|Évaluations|Hizb terminés','الاسم|اللقب|القسم|تاريخ التسجيل|تاريخ التخرج|ولي الأمر|الهاتف|العنوان|المعلم|قبل|وصل إلى|التقدم|التقدير|عدد التقييمات|الأحزاب المكتملة').split('|'),...lignesSuivi(pp).map(x=>[x.e.prenom,x.e.nom,classeT(x.e.classe),x.e.inscrit,x.e.sortie,x.e.parent,x.e.tel,x.e.adresse,nomP(x.e.prof),lieu(x.av),lieu(x.ap),x.dk>0?nbH(x.dk):'',noteT(x.note),x.nb,avance(x.e.sens,x.ap).n])];
     const u=URL.createObjectURL(new Blob(['\ufeff'+r.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`suivi-daara-${pp.a}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},
   async lien(b){b.disabled=true;try{ecranCodes(await appel({a:'codes',code}))}catch(e){toast(e.message);b.disabled=false}},
-  async codes(b){if(!await demander('Créer de nouveaux codes ?','Les anciens codes et liens ne marcheront plus. Vous enverrez le nouveau lien aux enseignants.','Créer'))return;
-    b.disabled=true;try{if(file.length)await envoyer();if(file.length||occupe)throw new Err('Des saisies ne sont pas encore envoyées. Réessayez dans un instant.');const c=await appel({a:'codes',code,nouveau:1});code=net(c.direction);await garderSession();ecranCodes(c)}catch(e){toast(e.message);b.disabled=false}},
-  async copier(b){try{await navigator.clipboard.writeText(b.dataset.v);toast('Codes copiés')}catch{toast('Copie impossible : notez-les à la main')}},
-  entrer,recharger:()=>demarrer(),demo:lancerDemo,
-  async sortir(){if(file.length&&!demo&&!await demander('Se déconnecter ?','Des saisies ne sont pas encore envoyées. Elles seront perdues.','Se déconnecter'))return;sortir()}
+  async codes(b){if(!await demander(L('Créer de nouveaux codes ?','إنشاء رموز جديدة؟'),L('Les anciens codes et liens ne marcheront plus. Vous enverrez le nouveau lien aux enseignants.','لن تعمل الرموز والروابط القديمة. سترسل الرابط الجديد إلى المعلمين.'),L('Créer','إنشاء')))return;
+    b.disabled=true;try{if(file.length)await envoyer();if(file.length||occupe)throw new Err(L('Des saisies ne sont pas encore envoyées. Réessayez dans un instant.','هناك بيانات لم ترسل بعد. أعد المحاولة بعد قليل.'));const c=await appel({a:'codes',code,nouveau:1});code=net(c.direction);await garderSession();ecranCodes(c)}catch(e){toast(e.message);b.disabled=false}},
+  async copier(b){try{await navigator.clipboard.writeText(b.dataset.v);toast(L('Codes copiés','تم نسخ الرموز'))}catch{toast(L('Copie impossible : notez-les à la main','تعذر النسخ: اكتبها بيدك'))}},
+  entrer,demo:lancerDemo,
+  async sortir(){if(file.length&&!demo&&!await demander(L('Se déconnecter ?','تسجيل الخروج؟'),L('Des saisies ne sont pas encore envoyées. Elles seront perdues.','هناك بيانات لم ترسل بعد وستضيع.'),L('Se déconnecter','تسجيل الخروج')))return;sortir()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
 document.addEventListener('input',e=>{if(e.target.id==='rech'){rech=e.target.value;const c=e.target.selectionStart;dessiner();const r=$('#rech');r.focus();r.setSelectionRange(c,c)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fprof'){per.prof=t.value;dessiner()}
-  else if(t.id==='moi'){moi=t.value;if(!demo)garderSession();toast('Enregistré')}
+  else if(t.id==='fcl'){per.cl=t.value;dessiner()}
+  else if(t.id==='filtre'){filtre=t.value;dessiner()}
+  else if(t.id==='moi'){moi=t.value;if(!demo)garderSession();toast(L('Enregistré','تم الحفظ'))}
   else if('elv'in t.dataset)aller('reciter',t.value||undefined,true);
-  else if('sour'in t.dataset)majVerset(t.form);
-  else if(t.name==='sens'&&t.form.s){const v=+t.form.s.value;t.form.s.innerHTML='<option value="">Pas encore commencé</option>'+optSour(t.value,v)}
+  else if(t.name==='sens'&&t.form.h){const v=+t.form.h.value;t.form.h.innerHTML=`<option value="">${L('Pas commencé','لم يبدأ')}</option>`+optH(t.value,v)}
 });
 const F={
-  eleve(v){const id=vue.id||uid(),o={...(E(id)||{}),id};for(const k of['prenom','nom','parent','tel','adresse','prof','sens'])o[k]=(v[k]||'').trim();
-    const ops=[{t:'set',c:'eleves',o}];if(!vue.id&&v.s)ops.push({t:'set',c:'suivis',o:{id:uid(),e:id,d:auj(),s:+v.s,v:+v.v,dep:1}});
-    faire(...ops);toast(vue.id?'Fiche modifiée':'Élève ajouté');aller('eleve',id,true)},
-  prof(v){const id=vue.id||uid(),o={id};for(const k of['prenom','nom','grade','tel','adresse'])o[k]=v[k].trim();faire({t:'set',c:'personnel',o});toast(vue.id?'Fiche modifiée':'Enseignant ajouté');aller('prof',id,true)},
-  suivi(v){const e=E(v.e);faire({t:'set',c:'suivis',o:{id:uid(),e:v.e,d:v.d,s:+v.s,v:+v.v,n:v.n,p:v.p,o:v.o.trim()}});toast('Noté pour '+nom(e));aller('accueil',undefined,true)},
-  info(v){faire({t:'info',o:{nom:v.nom.trim(),rythme:v.rythme,riwaya:v.riwaya}});per.type=null;dessiner();toast('Réglages enregistrés')},
-  async code(v,f){
+  eleve(v){if(v.sortie&&v.sortie<v.inscrit)return toast(L('La date de sortie est avant la date d’inscription.','تاريخ التخرج قبل تاريخ التسجيل.'));
+    const id=vue.id||uid(),o={id,classe:Object.keys(CL).filter(k=>v['cl_'+k]).join('')};for(const k of['prenom','nom','parent','tel','adresse','prof','sens','inscrit','sortie'])o[k]=(v[k]||'').trim();
+    const ops=[{t:'set',c:'eleves',o}];if(!vue.id&&v.h)ops.push({t:'set',c:'suivis',o:{id:uid(),e:id,d:auj(),h:+v.h,q:+v.q,n:'',dep:1}});
+    faire(...ops);toast(vue.id?L('Fiche modifiée','تم تعديل البيانات'):L('Élève inscrit','تم تسجيل التلميذ'));aller('eleve',id,true)},
+  prof(v){const id=vue.id||uid(),o={id};for(const k of['prenom','nom','parent','tel','adresse'])o[k]=v[k].trim();faire({t:'set',c:'personnel',o});toast(vue.id?L('Fiche modifiée','تم تعديل البيانات'):L('Enseignant ajouté','تمت إضافة المعلم'));aller('prof',id,true)},
+  suivi(v){const e=E(v.e);faire({t:'set',c:'suivis',o:{id:uid(),e:v.e,d:v.d,h:+v.h,q:+v.q,n:v.n,p:v.p,o:v.o.trim()}});toast(L('Noté pour ','تم التسجيل: ')+nom(e));aller('accueil',undefined,true)},
+  info(v){faire({t:'info',o:{...db.info,rythme:v.rythme}});per.type=null;dessiner();toast(L('Réglages enregistrés','تم حفظ الإعدادات'))},
+  async code(v){
     code=net(v.c);rev='';cle=await nouvelleCle();
-    try{await synchro();if(!role)throw new Err('Réessayez.',1)}catch(e){cle=role=null;code='';throw e}
+    try{await synchro();if(!role)throw new Err(L('Réessayez.','أعد المحاولة.'),1)}catch(e){cle=role=null;code='';throw e}
     recalcul();dernierEnvoi=Date.now();await garderSession();entrer();
     const l=await lireLocal();
-    if(l&&(l.d.eleves.length||l.d.personnel.length)){if(await demander('Ajouter les données de ce téléphone ?',`Ce téléphone a ${l.d.eleves.length} élève(s) et ${l.d.personnel.length} enseignant(s) pas encore partagés.`,'Ajouter')){faire(...['personnel','eleves','suivis'].flatMap(c=>l.d[c].map(o=>({t:'set',c,o}))));dessiner()}else return}
+    if(l&&(l.d.eleves.length||l.d.personnel.length)){if(await demander(L('Ajouter les données de ce téléphone ?','إضافة بيانات هذا الهاتف؟'),L(`Ce téléphone a ${l.d.eleves.length} élève(s) et ${l.d.personnel.length} enseignant(s) pas encore partagés.`,`على هذا الهاتف ${l.d.eleves.length} تلميذ و ${l.d.personnel.length} معلم لم تتم مشاركتهم بعد.`),L('Ajouter','إضافة'))){faire(...['personnel','eleves','suivis'].flatMap(c=>l.d[c].map(o=>({t:'set',c,o}))));dessiner()}else return}
     if(l)await oublierLocal()}
 };
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=$('button.b:not([type=button])',f),er=$('.err',f);
   if(er)er.textContent='';if(b)b.disabled=true;
-  try{await F[f.dataset.f](v,f)}catch(x){const m=x instanceof Err?x.message:'Un problème est arrivé. Réessayez.';if(!(x instanceof Err))console.error(x);er?er.textContent=m:toast(m)}
+  try{await F[f.dataset.f](v,f)}catch(x){const m=x instanceof Err?x.message:L('Un problème est arrivé. Réessayez.','حدثت مشكلة. أعد المحاولة.');if(!(x instanceof Err))console.error(x);er?er.textContent=m:toast(m)}
   finally{if(b)b.disabled=false}});
 addEventListener('online',actualiser);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualiser()});
